@@ -72,3 +72,9 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/tractor/version.js')
   - 繁中：「經典 4 人雙副牌 108 張升級拖拉機（80 分），支援亮主反主扣底、跨級與主拖拉機、安全甩牌、Lv.1–6 電腦、108 張記牌與 SRA 加密連線。」
   - 英文：「Classic 4-player double-deck 108-card Tractor 80-Points (Shengji) with bidding, burying, cross-level tractors, safe throws, Lv.1–6 AI, tracker, and SRA P2P.」
 - 待總控窗口於冷卻期結束後執行上方一鍵補發布指令，並同步收錄至 `webApps` 與 `webApps.html`。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/tractor](https://github.com/peterkuo/tractor)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/tractor/](https://peterkuo.github.io/tractor/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `96a9a883d936d9f1523a5ce4a0d6b9d550b05bca`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
