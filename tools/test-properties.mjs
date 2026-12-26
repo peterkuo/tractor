@@ -22,6 +22,20 @@ for (const pz of C.PUZZLES) {
   assert.equal(new Set(all).size, 108, `Puzzle ${pz.id} has duplicate uid!`);
 }
 
+// 1b. Puzzle #10 (pz-play-kou-di-finish) MUST finish cleanly on JR+JR with KouDi x4 (zero deadlock!)
+{
+  const { state } = C.loadPuzzleState('pz-play-kou-di-finish');
+  assert.equal(state.hands[0].length, 2);
+  assert.equal(state.hands[1].length, 0);
+  assert.equal(state.hands[2].length, 0);
+  assert.equal(state.hands[3].length, 0);
+  const res = C.applyPlay(state, 0, state.hands[0].slice());
+  assert.equal(res.trickComplete, true);
+  assert.equal(state.phase, 'done', 'Puzzle #10 must finish cleanly when South plays JR+JR!');
+  assert.equal(state.result.capturedBottom, true);
+  assert.equal(state.result.bottomMult, 4);
+}
+
 // 2. Undo / Forward state symmetry across full game lifecycle
 for (let g = 0; g < 10; g++) {
   const st = C.createRound({ rng, dealer: g % 4, levels: [0, 0] });

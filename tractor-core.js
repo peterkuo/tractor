@@ -1432,9 +1432,9 @@
         { seat: 3, cards: ['H3'] } // East plays H3 — South is 4th to act & void in H!
       ],
       south: ['S3', 'S4', 'CA', 'C4', 'D4', 'D6'],
-      west: ['H4', 'H5', 'C3', 'C6', 'D3', 'D7'],
-      north: ['H6', 'H7', 'C7', 'C8', 'D8', 'D9'],
-      east: ['H8', 'H9', 'C9', 'CJ', 'DJ', 'DQ'],
+      west: ['H4', 'H5', 'C3', 'C6', 'D3'],
+      north: ['H6', 'H7', 'C7', 'C8', 'D8'],
+      east: ['H8', 'H9', 'C9', 'CJ', 'DJ'],
       acceptTrumpRuff: true
     },
     {
@@ -1451,9 +1451,9 @@
         { seat: 3, cards: ['D4'] }
       ],
       south: ['D5', 'DK', 'D6', 'C3', 'H3', 'S3'],
-      west: ['D7', 'D8', 'C4', 'H4', 'S4', 'S5'],
-      north: ['D9', 'DJ', 'C6', 'H6', 'S6', 'S7'],
-      east: ['DQ', 'D10', 'C7', 'H7', 'S8', 'S9'],
+      west: ['D7', 'D8', 'C4', 'H4', 'S4'],
+      north: ['D9', 'DJ', 'C6', 'H6', 'S6'],
+      east: ['DQ', 'D10', 'C7', 'H7', 'S8'],
       preferPoints: true
     },
     {
@@ -1515,9 +1515,9 @@
         { seat: 3, cards: ['S5', 'S6'] }
       ],
       south: ['JR', 'JR'],
-      west: ['S8', 'S10'],
-      north: ['H3', 'H4'],
-      east: ['D3', 'D4'],
+      west: [],
+      north: [],
+      east: [],
       bottomFixed: ['H5', 'HK', 'D10', 'C5', 'CK', 'S10', 'S5', 'D5'],
       expectKouDi: true
     }

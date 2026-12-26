@@ -78,3 +78,13 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/tractor/version.js')
 - **正式網址 / Pages**：[https://peterkuo.github.io/tractor/](https://peterkuo.github.io/tractor/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `96a9a883d936d9f1523a5ce4a0d6b9d550b05bca`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 審查修繕紀錄（`v002`｜2026-12-26）
+- **修繕依據**：[docs/REVIEW.md](./REVIEW.md)（Top 3 高槓桿升級與 5 項功能 Bug 全數修畢）。
+- **核心修繕項目**：
+  1. **第 4 張勝墩駐留 950ms ＋ 上一墩回看**：`app.js` 實作 `trickHold` 展示完墩金光 950ms（點擊牌桌可提前收墩），並新增「上一墩」回看鍵；翻底牌定主（`flippedBottomCard`）會顯示翻牌吐司與主花色標註；打過 A 奪冠後「下一局」自動重置回打 2。
+  2. **單人悔棋退回真人決策點**：`performUndoImmediate()` 連退越過中間 AI 回合，不再於 340ms 後被 AI 覆寫。
+  3. **題庫 #10 死鎖與 #5/#6 張數對稱修正**：`tractor-core.js` 修正 `pz-play-kou-di-finish` 及 #5/#6 各家剩餘張數，打出 `JR JR` 立即觸發 `phase === 'done'` 與摳底 ×4 結算。
+  4. **線上 P2P 完整接通**：`app.js` 補齊每座位 `private_hand` 私密手牌分發、`actionLog`/`exposedVoids`/`seatTypes` 同步、`bidOptionsRow` 非房主叫主轉發，以及 `?room=XXXX` 自動開啟連線視窗；觀戰者維持零手牌外洩。
+  5. **介面減法、防誤觸與手機 ≥44px 熱區**：移除重複的 `#buryConfirmBtn`（由單一 `#actionBtn` 承擔扣底）與 `#modeDialog` 重複外觀區塊、修正 `#modeDialog` 取消回滾、無 AI 時隱藏 `#levelSelect`、將「題庫」提升至主工具列與模式視窗、為歸零與局中新開加上兩段確認、去工程師腔文案、統一花色記號（`♠A/★JB/♛JR`）、補齊鍵盤快捷鍵（`Enter`/`H`/`S`/`Esc`），並將手機操作列與底分頁放大至 `44px`。
+- **驗證結果**：`version.js` 升版至 `v002`、`offline.html` 已重建；`verify.mjs` 17/17 PASS、`test-properties.mjs` PASS（含 #10 摳底 ×4 結算）、`test-crypto-p2p.mjs` PASS、`test-e2e-edge.mjs` PASS（含 P2P 25 張互異手牌同步、`?room=` 自動開窗、手機 44px 與 #10 結算）、`stability-lint` 0 error / 0 warn、`stability-smoke` 5/5 PASS。

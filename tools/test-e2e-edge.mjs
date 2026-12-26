@@ -153,13 +153,17 @@ try {
   const sortAfter = await desk.client.eval(`document.getElementById('sortBtn').textContent`);
   assert.notEqual(sortAfter, sortBefore, 'Sort button must change label/mode!');
 
-  // Test Record IO & Puzzle dialogs
+  // Test Record IO & Puzzle dialogs (including #10 KouDi completion without deadlock!)
   await desk.client.eval(`document.getElementById('puzzleBtn').click();`);
   await wait(200);
   const pzCount = await desk.client.eval(`document.querySelectorAll('#puzzleList .puzzle-item').length`);
   assert.equal(pzCount, 10, 'Puzzle dialog must show 10 puzzles!');
-  await desk.client.eval(`document.getElementById('puzzleList').firstElementChild.querySelector('button').click();`);
-  await wait(300);
+  await desk.client.eval(`document.getElementById('puzzleList').lastElementChild.querySelector('button').click();`);
+  await wait(250);
+  await desk.client.eval(`for (const b of document.querySelectorAll('#playerHand .card-btn')) b.click(); document.getElementById('actionBtn').click();`);
+  await wait(250);
+  const pz10Done = await desk.client.eval(`!document.getElementById('roundResult').hidden`);
+  assert.equal(pz10Done, true, 'Puzzle #10 must complete and show result overlay when JR+JR is played!');
 
   // Test Pass & Play anti-peek curtain automatically triggers!
   await desk.client.eval(`document.getElementById('modeBtn').click(); document.querySelector('#modeSegRow [data-mode="local"]').click(); document.getElementById('applyModeBtn').click();`);
@@ -185,11 +189,15 @@ try {
   const mInfo = await mob.client.eval(`({
     lang: document.documentElement.lang,
     overflow: document.documentElement.scrollWidth - window.innerWidth,
-    cards: document.querySelectorAll('#playerHand .card-btn').length
+    cards: document.querySelectorAll('#playerHand .card-btn').length,
+    actH: Math.round(document.getElementById('actionBtn').getBoundingClientRect().height),
+    tabH: Math.round(document.getElementById('tabTable').getBoundingClientRect().height)
   })`);
   assert.equal(mInfo.lang, 'de');
   assert.ok(mInfo.overflow <= 0, `Mobile de overflow: ${mInfo.overflow}px`);
   assert.ok(mInfo.cards >= 25);
+  assert.ok(mInfo.actH >= 44, `Mobile action button height must be >=44px, got ${mInfo.actH}`);
+  assert.ok(mInfo.tabH >= 44, `Mobile tab button height must be >=44px, got ${mInfo.tabH}`);
 
   for (const tab of ['tracker', 'record', 'eval', 'table']) {
     await mob.client.eval(`document.querySelector('.tab-btn[data-tab-target="${tab}"]').click();`);
@@ -237,10 +245,19 @@ try {
 
   const p2 = await openTab(url + '?lang=zh-TW&room=' + code);
   await wait(450);
+  const p2DialogAutoOpen = await p2.client.eval(`document.getElementById('modeDialog').open`);
+  assert.equal(p2DialogAutoOpen, true, '?room= deep link must auto-open modeDialog!');
   await p2.client.eval(`document.getElementById('p2pTransportSelect').value='local'; document.getElementById('joinRoomBtn').click();`);
-  await wait(600);
+  await wait(650);
   const p2Info = await p2.client.eval(`document.getElementById('p2pRoomInfo').textContent`);
   assert.ok(p2Info.includes(code), `P2P guest must confirm joining room ${code}`);
+  // Verify host and guest received disjoint 25-card hands synced via private_hand!
+  const p1Hand = await p1.client.eval(`[...document.querySelectorAll('#playerHand .card-btn')].map(b => Number(b.dataset.uid))`);
+  const p2Hand = await p2.client.eval(`[...document.querySelectorAll('#playerHand .card-btn')].map(b => Number(b.dataset.uid))`);
+  assert.equal(p1Hand.length, 25, `P2P host hand should have 25 cards, got ${p1Hand.length}`);
+  assert.equal(p2Hand.length, 25, `P2P guest hand should have 25 cards, got ${p2Hand.length}`);
+  const overlap = p1Hand.filter(u => p2Hand.includes(u));
+  assert.equal(overlap.length, 0, `P2P host and guest hands must be disjoint (overlap=${overlap.length})!`);
 
   assert.equal(errors.length, 0, 'Console/page errors detected:\n' + errors.join('\n'));
   console.log(`PASS e2e-edge: desktop=1280x800, mobile-de/ar=390x844-0px, offline=file://, qr-svg=OK, curtain=OK, p2p-room=${code}, errors=0`);

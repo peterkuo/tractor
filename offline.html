@@ -222,7 +222,16 @@ html[data-felt="linen"] .seat-role.role-dlr { color: #7a4f00; }
 .tc-card-wrap:first-child { margin-left: 0; }
 .tc-slot svg.pcard-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.32)); }
 .tc-slot.winner svg.pcard-svg { filter: drop-shadow(0 0 8px rgba(240, 201, 105, 0.95)); }
+.trick-compass.holding { border-color: rgba(240, 201, 105, 0.65); cursor: pointer; }
+.center-meta-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
 .center-meta { font-size: 0.72rem; color: var(--felt-muted); font-variant-numeric: tabular-nums; min-height: 16px; text-align: center; }
+.last-trick-btn {
+  height: 24px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid var(--felt-border); background: var(--felt-chip); color: var(--felt-ink);
+  font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.last-trick-btn[aria-pressed="true"] { border-color: #f0c969; color: #f6df96; }
+html[data-felt="linen"] .last-trick-btn[aria-pressed="true"] { border-color: #8c6200; color: #6e4e00; }
 .mobile-eval-bar {
   font-size: 0.72rem; padding: 2px 8px; border-radius: 8px;
   background: rgba(240, 201, 105, 0.22); border: 1px solid rgba(240, 201, 105, 0.5);
@@ -561,18 +570,18 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
   .tc-card-wrap { width: 30px; height: 42px; margin-left: -17px; }
 
   .bid-box-panel { padding: 4px 5px; }
-  .bid-opt-btn { height: 30px; padding: 0 8px; font-size: 0.72rem; }
+  .bid-opt-btn { height: 40px; min-height: 40px; padding: 0 10px; font-size: 0.76rem; }
 
   .player-hand.two-rows { min-height: 110px; gap: 2px; padding: 4px 1px 2px; }
   .card-btn { width: 42px; height: 60px; flex: 0 1 42px; min-width: 19px; margin-left: -16px; }
   .card-btn.trump-sep { margin-left: -3px; }
   .hand-actions { gap: 4px; }
-  .act-btn { height: 32px; min-height: 32px; padding: 0 8px; font-size: 0.75rem; }
+  .act-btn { height: 44px; min-height: 44px; padding: 0 10px; font-size: 0.80rem; }
 
   .mobile-quick-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
   .mq-btn {
-    height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
-    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.70rem; font-weight: 700;
+    height: 40px; min-height: 40px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
+    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.72rem; font-weight: 700;
     cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px;
   }
 
@@ -582,8 +591,8 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
     padding: 3px 4px; gap: 4px; flex-shrink: 0;
   }
   .tab-btn {
-    height: 38px; min-width: 0; border: 0; border-radius: 8px;
-    background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    height: 44px; min-height: 44px; min-width: 0; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 0.80rem; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
   .rules-grid { grid-template-columns: 1fr; }
@@ -665,7 +674,10 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
                 <div class="tc-slot tc-right" id="trickSlot3"></div>
                 <div class="tc-slot tc-bottom" id="trickSlot0"></div>
               </div>
-              <div id="centerMeta" class="center-meta" dir="ltr"></div>
+              <div class="center-meta-row">
+                <div id="centerMeta" class="center-meta" dir="ltr"></div>
+                <button id="lastTrickBtn" type="button" class="last-trick-btn" data-text="lastTrickBtn" hidden>Last Trick</button>
+              </div>
               <div id="mobileEvalBar" class="mobile-eval-bar" hidden></div>
             </div>
 
@@ -700,7 +712,6 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
           <!-- Bury 8 Bottom Cards Banner -->
           <div id="buryBanner" class="bury-banner" hidden role="status">
             <span id="buryStatusText"></span>
-            <button id="buryConfirmBtn" type="button" class="act-btn primary small-act" data-text="buryConfirm">Bury 8</button>
           </div>
 
           <!-- Active Hand Area (25/33 cards in 2 compact rows, trump left) -->
@@ -764,6 +775,7 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
           </div>
           <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
           <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
+          <button id="puzzleBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
           <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
         </div>
 
@@ -811,7 +823,6 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
             <h2 data-text="moveRecord">Move Record</h2>
             <div class="head-actions">
               <button id="ioBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="recordIO">Save / Load</button>
-              <button id="puzzleBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
             </div>
           </div>
           <ol id="moveLog" class="move-log" aria-live="off"></ol>
@@ -882,7 +893,7 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA) 108-card deal (25x4 + 8 encrypted bottom cards). Only the dealer decrypts the bottom after bidding.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Encrypted 108-card deal (25×4 + 8 sealed bottom cards). Only the dealer opens the bottom after bidding.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -890,10 +901,10 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
             <button id="spectateBtn" type="button" class="act-btn subtle" data-text="spectate">Spectate</button>
           </div>
           <div class="field-row">
-            <label for="p2pTransportSelect" data-text="transportLabel">Transport</label>
+            <label for="p2pTransportSelect" data-text="transportLabel">Connection</label>
             <select id="p2pTransportSelect" class="ctrl-select">
-              <option value="webrtc" data-text="transportWebrtc">WebRTC (PeerJS Cloud)</option>
-              <option value="local" data-text="transportLocal">Same-Browser Tabs</option>
+              <option value="webrtc" data-text="transportWebrtc">Online Network</option>
+              <option value="local" data-text="transportLocal">Same-Browser Test</option>
             </select>
           </div>
           <div id="p2pRoomInfo" class="p2p-room-info" hidden></div>
@@ -926,17 +937,9 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
       </div>
 
       <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
+        <div class="field-row">
+          <h3 data-text="puzzles">Puzzles</h3>
+          <button id="modePuzzleBtn" type="button" class="act-btn small-act" data-text="puzzles">Puzzles</button>
         </div>
       </div>
     </div>
@@ -953,7 +956,7 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
       <button type="button" class="icon-btn dialog-close" data-close="ioDialog" aria-label="Close">×</button>
     </div>
     <div class="dialog-scroll">
-      <p class="hint-note" data-text="ioHint">Copy or download the current TRACTOR-RECORD v1 text, or paste a saved record below to restore it directly.</p>
+      <p class="hint-note" data-text="ioHint">Copy or download the current game record text, or paste a saved record below to restore it directly.</p>
       <textarea id="ioTextarea" class="io-textarea" rows="10" spellcheck="false" aria-label="Game record text"></textarea>
       <div class="modal-actions wrap">
         <button id="ioCopyBtn" type="button" class="act-btn" data-text="copy">Copy</button>
@@ -1072,7 +1075,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 /*
@@ -1152,13 +1155,13 @@ const RELEASE = 'v001';
     assistOff: 'Off',
     assistAll: 'All players',
     assistSeat0: 'South only',
-    p2pCryptoNote: 'Zero-trust Mental Poker (SRA) 108-card deal (25×4 + 8 encrypted bottom cards). Only the dealer decrypts the bottom after bidding.',
+    p2pCryptoNote: 'Encrypted 108-card deal (25×4 + 8 sealed bottom cards). Only the dealer opens the bottom after bidding.',
     createRoom: 'Create Room',
     joinRoom: 'Join',
     spectate: 'Spectate',
-    transportLabel: 'Transport',
-    transportWebrtc: 'WebRTC (PeerJS Cloud)',
-    transportLocal: 'Same-Browser Tabs',
+    transportLabel: 'Connection',
+    transportWebrtc: 'Online Network',
+    transportLocal: 'Same-Browser Test',
     leaveToAi: 'Leave (AI takes over)',
     disconnect: 'Close Room',
     ruleVariants: 'Rule Variants',
@@ -1179,7 +1182,7 @@ const RELEASE = 'v001';
     fourColor: '4-Color suits (colorblind-friendly)',
     applyStart: 'Apply & Start',
     cancel: 'Cancel',
-    ioHint: 'Copy or download the current TRACTOR-RECORD v1 text, or paste a saved record below to restore it directly.',
+    ioHint: 'Copy or download the current game record text, or paste a saved record below to restore it directly.',
     copy: 'Copy',
     downloadTxt: 'Download .txt',
     loadRecord: 'Load Pasted Record',
@@ -1262,7 +1265,13 @@ const RELEASE = 'v001';
     ntLabel: 'NT',
     noTrumpYet: 'Pending',
     roundComplete: 'Round Complete',
-    cryptoVerified: 'SRA 108-card encryption verified',
+    showResult: 'Show Summary',
+    lastTrickBtn: 'Last Trick',
+    flippedTrumpMsg: 'No bid — flipped {c}, trump is {s}',
+    confirmResetToast: 'Tap Reset again to clear scores',
+    confirmNewRoundToast: 'Tap New again to start a new round',
+    cryptoBadgeText: 'Fair Deal ✓',
+    cryptoVerified: '108-card encrypted deal verified',
     hostAiNote: 'Host runs AI seats',
     evalOff: 'Off',
     evalOn: 'On',
@@ -1366,13 +1375,13 @@ const RELEASE = 'v001';
     assistOff: '關閉',
     assistAll: '全員',
     assistSeat0: '僅南家',
-    p2pCryptoNote: '零信任 Mental Poker（257-bit SRA）108 張加密發牌（25×4＋8 張加密底牌）。定莊後僅莊家可解密底牌並扣底。',
+    p2pCryptoNote: '防作弊加密洗牌（108 張：4 家各 25 張＋8 張加密底牌）。定莊後僅莊家可解密底牌並扣底。',
     createRoom: '開新房',
     joinRoom: '加入',
     spectate: '觀戰',
     transportLabel: '連線方式',
-    transportWebrtc: 'WebRTC（PeerJS 雲端）',
-    transportLocal: '同瀏覽器多分頁',
+    transportWebrtc: '網路連線',
+    transportLocal: '本機多分頁測試',
     leaveToAi: '離開（AI 接手）',
     disconnect: '關閉房間',
     ruleVariants: '變體規則',
@@ -1393,7 +1402,7 @@ const RELEASE = 'v001';
     fourColor: '四色花色（色盲友善）',
     applyStart: '套用並開局',
     cancel: '取消',
-    ioHint: '複製或下載 TRACTOR-RECORD v1 牌譜，或將先前儲存的牌譜貼在下方直接還原。',
+    ioHint: '複製或下載目前的對局文字碼，或將先前儲存的文字碼貼在下方直接還原。',
     copy: '複製',
     downloadTxt: '下載 .txt',
     loadRecord: '讀取貼上牌譜',
@@ -1476,7 +1485,13 @@ const RELEASE = 'v001';
     ntLabel: '無主',
     noTrumpYet: '待定',
     roundComplete: '本局結算',
-    cryptoVerified: '已通過 108 張 SRA 加密驗牌',
+    showResult: '查看結算',
+    lastTrickBtn: '上一墩',
+    flippedTrumpMsg: '無人亮主，翻底牌 {c} 定 {s} 為主',
+    confirmResetToast: '再按一次「歸零」確認清除戰績',
+    confirmNewRoundToast: '再按一次「新一局」確認重開',
+    cryptoBadgeText: '加密洗牌 ✓',
+    cryptoVerified: '已通過 108 張加密洗牌驗證',
     hostAiNote: 'AI 座位由房主端代算',
     evalOff: '關',
     evalOn: '開',
@@ -1580,13 +1595,13 @@ const RELEASE = 'v001';
     assistOff: '关闭',
     assistAll: '全员',
     assistSeat0: '仅南家',
-    p2pCryptoNote: '零信任 Mental Poker（257-bit SRA）108 张加密发牌（25×4＋8 张加密底牌）。定庄后仅庄家可解密底牌并扣底。',
+    p2pCryptoNote: '防作弊加密洗牌（108 张：4 家各 25 张＋8 张加密底牌）。定庄后仅庄家可解密底牌并扣底。',
     createRoom: '建新房',
     joinRoom: '加入',
     spectate: '观战',
     transportLabel: '连接方式',
-    transportWebrtc: 'WebRTC（PeerJS 云端）',
-    transportLocal: '同浏览器多标签',
+    transportWebrtc: '网络连接',
+    transportLocal: '本机多标签测试',
     leaveToAi: '离开（AI 接管）',
     disconnect: '关闭房间',
     ruleVariants: '变体规则',
@@ -1607,7 +1622,7 @@ const RELEASE = 'v001';
     fourColor: '四色花色（色盲友好）',
     applyStart: '应用并开局',
     cancel: '取消',
-    ioHint: '复制或下载 TRACTOR-RECORD v1 牌谱，或粘贴已保存牌谱直接还原。',
+    ioHint: '复制或下载当前的对局文字码，或粘贴已保存文字码直接还原。',
     copy: '复制',
     downloadTxt: '下载 .txt',
     loadRecord: '读取粘贴牌谱',
@@ -1633,6 +1648,13 @@ const RELEASE = 'v001';
     download: '下载离线版 HTML',
     downloadHelp: '另存当前版本的独立离线 HTML 文件，下载不会更新安装版。',
     fixedVersion: '此下载的离线 HTML 文件版本固定，即使联网也不会自动更新，如需新版请重新下载。',
+    cryptoBadgeText: '加密洗牌 ✓',
+    cryptoVerified: '已通过 108 张加密洗牌验证',
+    showResult: '查看结算',
+    lastTrickBtn: '上一墩',
+    flippedTrumpMsg: '无人亮主，翻底牌 {c} 定 {s} 为主',
+    confirmResetToast: '再按一次「归零」确认清除战绩',
+    confirmNewRoundToast: '再按一次「新一局」确认重开',
     pastTitle: '历史版本',
     pastCurrent: '当前版本',
     pastHint: '旧版将独立打开并与新版数据隔离。',
@@ -4606,9 +4628,9 @@ const RELEASE = 'v001';
         { seat: 3, cards: ['H3'] } // East plays H3 — South is 4th to act & void in H!
       ],
       south: ['S3', 'S4', 'CA', 'C4', 'D4', 'D6'],
-      west: ['H4', 'H5', 'C3', 'C6', 'D3', 'D7'],
-      north: ['H6', 'H7', 'C7', 'C8', 'D8', 'D9'],
-      east: ['H8', 'H9', 'C9', 'CJ', 'DJ', 'DQ'],
+      west: ['H4', 'H5', 'C3', 'C6', 'D3'],
+      north: ['H6', 'H7', 'C7', 'C8', 'D8'],
+      east: ['H8', 'H9', 'C9', 'CJ', 'DJ'],
       acceptTrumpRuff: true
     },
     {
@@ -4625,9 +4647,9 @@ const RELEASE = 'v001';
         { seat: 3, cards: ['D4'] }
       ],
       south: ['D5', 'DK', 'D6', 'C3', 'H3', 'S3'],
-      west: ['D7', 'D8', 'C4', 'H4', 'S4', 'S5'],
-      north: ['D9', 'DJ', 'C6', 'H6', 'S6', 'S7'],
-      east: ['DQ', 'D10', 'C7', 'H7', 'S8', 'S9'],
+      west: ['D7', 'D8', 'C4', 'H4', 'S4'],
+      north: ['D9', 'DJ', 'C6', 'H6', 'S6'],
+      east: ['DQ', 'D10', 'C7', 'H7', 'S8'],
       preferPoints: true
     },
     {
@@ -4689,9 +4711,9 @@ const RELEASE = 'v001';
         { seat: 3, cards: ['S5', 'S6'] }
       ],
       south: ['JR', 'JR'],
-      west: ['S8', 'S10'],
-      north: ['H3', 'H4'],
-      east: ['D3', 'D4'],
+      west: [],
+      north: [],
+      east: [],
       bottomFixed: ['H5', 'HK', 'D10', 'C5', 'CK', 'S10', 'S5', 'D5'],
       expectKouDi: true
     }
@@ -6122,6 +6144,9 @@ const RELEASE = 'v001';
   let selectedUids = new Set();
   let hintedUids = new Set();
   let aiTimer = null;
+  let trickHold = null;
+  let trickHoldTimer = null;
+  let showLastTrick = false;
   let toastTimer = null;
   let passCurtainSeat = -1;
   let revealedSeat = -1;
@@ -6131,6 +6156,13 @@ const RELEASE = 'v001';
   let p2pSeat = 0;
   let p2pIsHost = false;
   let p2pConnectedCount = 1;
+  let p2pSeatPeers = new Map(); // peerId -> seat
+  let p2pMyHand = null;
+  let draftMode = 'solo';
+  let draftSeatTypes = ['human', 'ai', 'ai', 'ai'];
+  let draftSeatLevels = [4, 4, 4, 4];
+  let resetConfirmUntil = 0;
+  let newRoundConfirmUntil = 0;
   let pendingUndoReq = null;
   let puzzleMeta = null;
   let currentTab = 'table';
@@ -6154,6 +6186,13 @@ const RELEASE = 'v001';
     if (suit < 0 || suit > 4) return t().noTrumpYet;
     if (suit === 4) return t().ntLabel;
     return C.SUIT_SYMBOLS[suit];
+  }
+
+  function prettyCard(uid) {
+    const cid = C.cardIdOf(uid);
+    if (cid === 53) return '♛JR';
+    if (cid === 52) return '★JB';
+    return C.SUIT_SYMBOLS[C.suitOf(cid)] + C.FACE_LABELS[C.faceOf(cid)];
   }
 
   function activeScoreBucket() {
@@ -6208,12 +6247,8 @@ const RELEASE = 'v001';
 
   function applyTheme() {
     document.documentElement.dataset.felt = persist.felt;
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      if ($(id)) $(id).value = persist.felt;
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      if ($(id)) $(id).checked = persist.fourColor;
-    }
+    if ($('helpFeltSelect')) $('helpFeltSelect').value = persist.felt;
+    if ($('helpFourColor')) $('helpFourColor').checked = persist.fourColor;
   }
 
   function savePersist() {
@@ -6342,14 +6377,23 @@ const RELEASE = 'v001';
     return false;
   }
 
+  function clearTrickHold() {
+    if (trickHoldTimer) { clearTimeout(trickHoldTimer); trickHoldTimer = null; }
+    trickHold = null;
+  }
+
   function clearTimers() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    clearTrickHold();
   }
 
   function startNewRound(opts) {
     clearTimers();
     const o = opts || {};
     reviewMode = false;
+    showLastTrick = false;
+    resetConfirmUntil = 0;
+    newRoundConfirmUntil = 0;
     selectedUids.clear();
     hintedUids.clear();
     undoStack = [];
@@ -6358,9 +6402,10 @@ const RELEASE = 'v001';
     puzzleMeta = null;
 
     const bucket = activeScoreBucket();
-    const initLevels = o.levels || bucket.levels.slice();
-    const dealer = Number.isInteger(o.dealer) ? o.dealer : (game && game.result ? game.result.nextDealer : 0);
-    const isFirstRound = o.isFirstRound !== undefined ? o.isFirstRound : (!game || !game.result);
+    const wasMatchOver = Boolean(game && game.result && game.result.matchOver);
+    const initLevels = o.levels || (wasMatchOver ? [0, 0] : bucket.levels.slice());
+    const dealer = Number.isInteger(o.dealer) ? o.dealer : (wasMatchOver ? 0 : (game && game.result ? game.result.nextDealer : 0));
+    const isFirstRound = o.isFirstRound !== undefined ? o.isFirstRound : (wasMatchOver || !game || !game.result);
 
     game = C.createRound({
       rules: persist.rules,
@@ -6413,8 +6458,16 @@ const RELEASE = 'v001';
       return;
     }
     clearTimers();
+    showLastTrick = false;
     redoStack.push(C.cloneState(game));
     game = undoStack.pop();
+    // In single-human modes, unwind past intermediate AI turns so AI does not immediately overwrite the undo
+    const singleHuman = playMode === 'solo' || (playMode === 'local' && countHumanSeats() === 1);
+    if (singleHuman) {
+      while (undoStack.length > 0 && !isHumanSeat(game.turnSeat)) {
+        game = undoStack.pop();
+      }
+    }
     selectedUids.clear();
     hintedUids.clear();
     reviewMode = false;
@@ -6471,17 +6524,21 @@ const RELEASE = 'v001';
     bucket.rounds++;
     if (game.result.winnerTeam === 0) bucket.nsWins++;
     else bucket.ewWins++;
-    bucket.levels = game.result.nextLevels.slice();
+    bucket.levels = game.result.matchOver ? [0, 0] : game.result.nextLevels.slice();
     savePersist();
   }
 
   function handleBidAction(seat, bid) {
     if (!game || (game.phase !== 'bid' && game.phase !== 'chaodi') || seat !== game.turnSeat) return;
     pushUndoSnapshot();
+    const prevFlipped = game.flippedBottomCard;
     try {
       C.applyBid(game, seat, bid);
       selectedUids.clear();
       hintedUids.clear();
+      if (prevFlipped < 0 && game.flippedBottomCard >= 0) {
+        showToast(fmt(t().flippedTrumpMsg, { c: prettyCard(game.flippedBottomCard), s: strainSymbol(game.trumpSuit) }));
+      }
       if (playMode === 'p2p' && p2pIsHost) broadcastStateSync();
       syncCurtain();
       renderAll();
@@ -6511,6 +6568,8 @@ const RELEASE = 'v001';
 
   function handlePlayAction(seat, uids) {
     if (!game || game.phase !== 'play' || seat !== game.turnSeat) return;
+    clearTrickHold();
+    showLastTrick = false;
     pushUndoSnapshot();
     try {
       const res = C.applyPlay(game, seat, uids);
@@ -6519,11 +6578,19 @@ const RELEASE = 'v001';
       hintedUids.clear();
       if (game.phase === 'done') {
         recordRoundOutcome();
+      } else if (res.trickComplete && game.tricks.length > 0) {
+        trickHold = game.tricks[game.tricks.length - 1];
+        trickHoldTimer = setTimeout(() => {
+          trickHold = null;
+          trickHoldTimer = null;
+          renderCenter();
+          scheduleAiIfNeeded();
+        }, 950);
       }
       if (playMode === 'p2p' && p2pIsHost) broadcastStateSync();
       syncCurtain();
       renderAll();
-      scheduleAiIfNeeded();
+      if (!trickHold) scheduleAiIfNeeded();
     } catch (e) {
       undoStack.pop();
       showToast(String(e.message || e));
@@ -6531,8 +6598,8 @@ const RELEASE = 'v001';
   }
 
   function scheduleAiIfNeeded() {
-    clearTimers();
-    if (!game || game.phase === 'done' || reviewMode) return;
+    if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    if (!game || game.phase === 'done' || reviewMode || trickHold) return;
     if (playMode === 'p2p' && !p2pIsHost) return;
     const seat = game.turnSeat;
     if (isHumanSeat(seat)) return;
@@ -6556,6 +6623,9 @@ const RELEASE = 'v001';
   function broadcastStateSync() {
     if (!p2pTransport || !p2pIsHost || !game) return;
     // Build sanitized public payload (no hidden hands, no unrevealed bottom!)
+    const safeActionLog = game.actionLog.map(a => a.kind === 'bury'
+      ? { kind: 'bury', seat: a.seat, count: a.count || C.BOTTOM_SIZE }
+      : a);
     const safeState = {
       rules: game.rules,
       phase: game.phase,
@@ -6566,7 +6636,9 @@ const RELEASE = 'v001';
       levelIdx: game.levelIdx,
       levelFace: game.levelFace,
       trumpSuit: game.trumpSuit,
+      flippedBottomCard: game.flippedBottomCard,
       handCounts: game.hands.map(h => h.length),
+      seatTypes: seatTypes.slice(),
       turnSeat: game.turnSeat,
       currentBid: game.currentBid,
       bottomCount: game.bottom.length,
@@ -6575,17 +6647,25 @@ const RELEASE = 'v001';
       currentTrick: game.currentTrick,
       leadSeat: game.leadSeat,
       tricks: game.tricks,
+      actionLog: safeActionLog,
+      exposedVoids: game.exposedVoids.map(s => Array.from(s)),
       defenderPoints: game.defenderPoints,
       penaltyToDef: game.penaltyToDef,
       result: game.result,
       cryptoProof: game.cryptoProof
     };
     p2pTransport.broadcast({ type: 'state_sync', state: safeState });
+    // Send each connected player peer their own private hand (spectators never receive this)
+    for (const [pid, seat] of p2pSeatPeers.entries()) {
+      if (seat >= 0 && seat < 4) {
+        p2pTransport.sendTo(pid, { type: 'private_hand', seat, hand: game.hands[seat].slice() });
+      }
+    }
   }
 
   function applyRemoteStateSync(raw) {
     if (!raw || typeof raw !== 'object') return;
-    const handsArr = Array.isArray(raw.hands) ? raw.hands : [[], [], [], []];
+    const prevTrickLen = game ? game.tricks.length : 0;
     const bottomArr = Array.isArray(raw.bottom) ? raw.bottom : [];
     const curTrick = Array.isArray(raw.currentTrick) ? raw.currentTrick : [];
     const tricks = Array.isArray(raw.tricks) ? raw.tricks : [];
@@ -6600,19 +6680,43 @@ const RELEASE = 'v001';
     game.levelIdx = raw.levelIdx ?? game.levelIdx;
     game.levelFace = raw.levelFace ?? game.levelFace;
     game.trumpSuit = raw.trumpSuit ?? game.trumpSuit;
+    game.flippedBottomCard = raw.flippedBottomCard ?? -1;
     game.turnSeat = raw.turnSeat ?? game.turnSeat;
     game.currentBid = raw.currentBid || null;
     game.bottomRevealed = Boolean(raw.bottomRevealed);
     if (bottomArr.length) game.bottom = bottomArr.slice();
-    if (Array.isArray(raw.hands)) game.hands = handsArr.map(h => Array.isArray(h) ? h.slice() : []);
+    if (Array.isArray(raw.seatTypes) && raw.seatTypes.length === 4) {
+      seatTypes = raw.seatTypes.slice();
+    }
+    const counts = Array.isArray(raw.handCounts) ? raw.handCounts : [0, 0, 0, 0];
+    for (let s = 0; s < 4; s++) {
+      if (p2pRole === 'player' && s === p2pSeat && Array.isArray(p2pMyHand)) {
+        game.hands[s] = p2pMyHand.slice();
+      } else {
+        game.hands[s] = new Array(counts[s] || 0).fill(-1);
+      }
+    }
     game.currentTrick = curTrick;
     game.leadSeat = raw.leadSeat ?? game.leadSeat;
     game.leadPattern = curTrick.length ? C.analyzePattern(curTrick[0].uids, game.trumpSuit, game.levelFace) : null;
     game.tricks = tricks;
+    if (Array.isArray(raw.actionLog)) game.actionLog = raw.actionLog.slice();
+    if (Array.isArray(raw.exposedVoids) && raw.exposedVoids.length === 4) {
+      game.exposedVoids = raw.exposedVoids.map(arr => new Set(Array.isArray(arr) ? arr : []));
+    }
     game.defenderPoints = raw.defenderPoints || 0;
     game.penaltyToDef = raw.penaltyToDef || 0;
     game.result = raw.result || null;
     game.cryptoProof = raw.cryptoProof || game.cryptoProof;
+    if (tricks.length > prevTrickLen && curTrick.length === 0 && game.phase !== 'done') {
+      clearTrickHold();
+      trickHold = tricks[tricks.length - 1];
+      trickHoldTimer = setTimeout(() => {
+        trickHold = null;
+        trickHoldTimer = null;
+        renderCenter();
+      }, 950);
+    }
     renderAll();
   }
 
@@ -6626,11 +6730,16 @@ const RELEASE = 'v001';
       else if (playMode === 'local') badge.textContent = w.modeLocal;
       else badge.textContent = w.modeSolo;
     }
+    if ($('levelSelect')) {
+      $('levelSelect').hidden = !seatTypes.includes('ai');
+    }
     if (!game) return;
     $('ruleTag').textContent = game.rules.scoring === 'single' ? w.presetSingle : '80-Pt';
     $('levelTag').textContent = w.levelLabel + ' ' + C.levelLabelOf(game.levelIdx) + ' · ' + w.dealerBadge + ' ' + seatLabel(game.dealer);
     const trTag = $('trumpTag');
-    trTag.textContent = strainSymbol(game.trumpSuit);
+    trTag.textContent = game.flippedBottomCard >= 0
+      ? strainSymbol(game.trumpSuit) + ' (' + prettyCard(game.flippedBottomCard) + ')'
+      : strainSymbol(game.trumpSuit);
     trTag.classList.toggle('active', game.trumpSuit >= 0);
     const ptsTag = $('defPtsTag');
     ptsTag.textContent = game.defenderPoints + '/80';
@@ -6639,7 +6748,7 @@ const RELEASE = 'v001';
     const cryptoEl = $('cryptoBadge');
     if (cryptoEl) {
       cryptoEl.hidden = !game.cryptoProof?.verified;
-      cryptoEl.textContent = 'SRA ✓';
+      cryptoEl.textContent = w.cryptoBadgeText;
     }
     const hostAiEl = $('hostAiBadge');
     if (hostAiEl) {
@@ -6695,13 +6804,29 @@ const RELEASE = 'v001';
       banner.textContent = isHumanSeat(game.turnSeat) ? w.yourTurn : seatLabel(game.turnSeat);
     }
 
-    const winnerNow = game.currentTrick.length > 0 && game.leadPattern
+    let displayPlays = game.currentTrick;
+    let winnerNow = game.currentTrick.length > 0 && game.leadPattern
       ? C.resolveTrick(game.currentTrick, game.leadPattern, game.trumpSuit, game.levelFace) : -1;
+    let displayPts = game.currentTrick.reduce((a, p) => a + C.sumPoints(p.uids), 0);
+    const isHolding = game.currentTrick.length === 0 && Boolean(trickHold);
+    const lastTr = game.tricks.length > 0 ? game.tricks[game.tricks.length - 1] : null;
+    if (isHolding) {
+      displayPlays = trickHold.plays;
+      winnerNow = trickHold.winner;
+      displayPts = trickHold.points;
+    } else if (game.currentTrick.length === 0 && lastTr && (showLastTrick || game.phase === 'done')) {
+      displayPlays = lastTr.plays;
+      winnerNow = lastTr.winner;
+      displayPts = lastTr.points;
+    }
+
+    const compass = $('trickCompass');
+    if (compass) compass.classList.toggle('holding', isHolding);
 
     for (let s = 0; s < 4; s++) {
       const slot = $('trickSlot' + s);
       slot.classList.remove('winner');
-      const entry = game.currentTrick.find(e => e.seat === s);
+      const entry = displayPlays.find(e => e.seat === s);
       if (!entry) { slot.innerHTML = ''; continue; }
       if (s === winnerNow) slot.classList.add('winner');
       slot.innerHTML = entry.uids.map(u => {
@@ -6716,9 +6841,15 @@ const RELEASE = 'v001';
       }).join('');
     }
     const meta = $('centerMeta');
-    const curPts = game.currentTrick.reduce((a, p) => a + C.sumPoints(p.uids), 0);
-    meta.textContent = w.roundLabel + ' ' + game.roundNo + ' · T' + (game.tricks.length + 1) +
-      (curPts > 0 ? ' · +' + curPts : '') + ' · ' + w.bottomTitle + ' ' + game.bottom.length;
+    meta.textContent = w.roundLabel + ' ' + game.roundNo + ' · T' + (isHolding ? game.tricks.length : game.tricks.length + 1) +
+      (displayPts > 0 ? ' · +' + displayPts : '') + ' · ' + w.bottomTitle + ' ' + game.bottom.length;
+
+    const lastBtn = $('lastTrickBtn');
+    if (lastBtn) {
+      const canPeekLast = game.tricks.length > 0 && game.currentTrick.length === 0 && !isHolding && game.phase !== 'done';
+      lastBtn.hidden = !canPeekLast;
+      lastBtn.setAttribute('aria-pressed', showLastTrick ? 'true' : 'false');
+    }
 
     const mobEval = $('mobileEvalBar');
     if (mobEval) {
@@ -6727,7 +6858,7 @@ const RELEASE = 'v001';
         const ev = AI.evaluateState(C.buildVisibleState(game, viewer), persist.aiLevel);
         let txt = '';
         if (ev.phase === 'play' && ev.recommended.length) {
-          txt = '◎ ' + ev.recommended.map(C.cardCode).join(' ');
+          txt = '◎ ' + ev.recommended.map(prettyCard).join(' ');
         } else if (ev.phase === 'bid' || ev.phase === 'chaodi') {
           txt = '◎ ' + (ev.recommended.strength === 0 ? w.passBtn : strainSymbol(ev.recommended.suit));
         } else if (ev.phase === 'bury') {
@@ -6783,7 +6914,13 @@ const RELEASE = 'v001';
         else if (b.strength === 2) btn.textContent = w.pairBid + ' ' + C.SUIT_SYMBOLS[b.suit] + C.levelLabelOf(game.levelIdx);
         else if (b.strength === 3) btn.textContent = w.ntSmallBid;
         else if (b.strength === 4) btn.textContent = w.ntBigBid;
-        btn.onclick = () => handleBidAction(game.turnSeat, b);
+        btn.onclick = () => {
+          if (playMode === 'p2p' && !p2pIsHost) {
+            p2pTransport?.broadcast({ type: 'action_bid', seat: p2pSeat, bid: b });
+            return;
+          }
+          handleBidAction(game.turnSeat, b);
+        };
         row.appendChild(btn);
       }
       bidPanel.hidden = false;
@@ -6793,7 +6930,6 @@ const RELEASE = 'v001';
 
     if (game.phase === 'bury' && isHumanSeat(game.dealer) && !needCurtainNow() && !reviewMode) {
       $('buryStatusText').textContent = fmt(w.buryPrompt, { n: selectedUids.size });
-      $('buryConfirmBtn').disabled = selectedUids.size !== C.BOTTOM_SIZE;
       buryBanner.hidden = false;
     } else {
       buryBanner.hidden = true;
@@ -6834,12 +6970,13 @@ const RELEASE = 'v001';
     syncCurtain();
     const container = $('playerHand');
     if (!container || !game) return;
-    if (needCurtainNow()) {
+    if (needCurtainNow() || (playMode === 'p2p' && p2pRole === 'spectator')) {
       container.replaceChildren();
       return;
     }
     const viewer = viewerSeatForUI();
-    const hand = C.sortHand(game.hands[viewer], game.trumpSuit, game.levelFace, persist.sortMode);
+    const rawHand = game.hands[viewer].filter(u => u >= 0);
+    const hand = C.sortHand(rawHand, game.trumpSuit, game.levelFace, persist.sortMode);
     const splitAt = Math.ceil(hand.length / 2);
     const rows = hand.length > 14 ? [hand.slice(0, splitAt), hand.slice(splitAt)] : [hand];
     const isInteractive = !reviewMode && game.phase !== 'done' && (
@@ -6910,7 +7047,7 @@ const RELEASE = 'v001';
     const myPlay = game.phase === 'play' && isHumanSeat(game.turnSeat) && !reviewMode;
 
     if (isDone) {
-      actBtn.textContent = reviewMode ? t().roundComplete : t().nextRound;
+      actBtn.textContent = reviewMode ? t().showResult : t().nextRound;
       actBtn.disabled = false;
       clearBtn.disabled = true;
       hintBtn.disabled = true;
@@ -6959,6 +7096,8 @@ const RELEASE = 'v001';
     }
     const viewer = viewerSeatForUI();
     const vis = C.buildVisibleState(game, viewer);
+    if (playMode === 'p2p' && p2pRole === 'spectator') vis.myHand = [];
+    else vis.myHand = vis.myHand.filter(u => u >= 0);
     const { remaining, pointsUnseen } = C.computeCardTracker(vis);
     $('trackerSummary').textContent = pointsUnseen + ' ' + w.ptsLeftUnit;
     if ($('pointsLeftTag')) $('pointsLeftTag').textContent = pointsUnseen + ' ' + w.ptsLeftUnit;
@@ -7044,7 +7183,7 @@ const RELEASE = 'v001';
       } else if (a.kind === 'bury') {
         li.textContent = seatLabel(a.seat) + ' · ' + w.phaseBury;
       } else {
-        const cards = (a.uids || []).map(C.cardCode).join(' ');
+        const cards = (a.uids || []).map(prettyCard).join(' ');
         li.textContent = seatLabel(a.seat) + ': ' + cards + (a.throwFailed ? ' (×-10)' : '');
       }
       ol.appendChild(li);
@@ -7078,7 +7217,7 @@ const RELEASE = 'v001';
         html += '<div class="eval-row' + (c.isTop ? ' top' : '') + '"><span>' + lbl + '</span><span class="eval-tag">' + c.score + '</span></div>';
       }
     } else if (ev.phase === 'bury') {
-      const bTxt = ev.recommended.map(C.cardCode).join(' ');
+      const bTxt = ev.recommended.map(prettyCard).join(' ');
       html += '<div class="eval-hero">' + w.evalRecBury + ': <strong>' + (ev.buryPoints === 0 ? w.buryZeroTag : w.buryRiskTag) + '</strong></div>';
       html += '<div class="eval-row top"><span>' + bTxt + '</span><span class="eval-tag">' + ev.buryPoints + ' pt</span></div>';
     } else {
@@ -7086,7 +7225,7 @@ const RELEASE = 'v001';
       for (let i = 0; i < ev.candidates.length; i++) {
         const c = ev.candidates[i];
         const tag = c.tag === 'safe_throw' ? w.patThrowSafe : c.tag === 'risk_throw' ? w.patThrowRisk : c.tag;
-        html += '<div class="eval-row' + (i === 0 ? ' top' : '') + '"><span>' + c.uids.map(C.cardCode).join(' ') + '</span><span class="eval-tag">' + tag + '</span></div>';
+        html += '<div class="eval-row' + (i === 0 ? ' top' : '') + '"><span>' + c.uids.map(prettyCard).join(' ') + '</span><span class="eval-tag">' + tag + '</span></div>';
       }
     }
     body.innerHTML = html;
@@ -7208,7 +7347,7 @@ const RELEASE = 'v001';
       hintedUids = new Set(rec);
       renderHand();
       renderActionButtons();
-      showToast('◎ ' + rec.map(C.cardCode).join(' '));
+      showToast('◎ ' + rec.map(prettyCard).join(' '));
     }
   }
 
@@ -7257,14 +7396,32 @@ const RELEASE = 'v001';
         o.value = 'ai:' + lv; o.textContent = t().aiLabel + ' L' + lv;
         sel.appendChild(o);
       }
-      sel.value = seatTypes[s] === 'human' ? 'human' : 'ai:' + (seatLevels[s] || persist.aiLevel);
+      sel.value = draftSeatTypes[s] === 'human' ? 'human' : 'ai:' + (draftSeatLevels[s] || persist.aiLevel);
       sel.onchange = () => {
-        if (sel.value === 'human') seatTypes[s] = 'human';
-        else { seatTypes[s] = 'ai'; seatLevels[s] = Number(sel.value.split(':')[1]); }
+        if (sel.value === 'human') draftSeatTypes[s] = 'human';
+        else { draftSeatTypes[s] = 'ai'; draftSeatLevels[s] = Number(sel.value.split(':')[1]); }
       };
       row.append(lbl, sel);
       box.appendChild(row);
     }
+  }
+
+  function openModeDialog(forcedMode) {
+    draftMode = forcedMode || playMode;
+    draftSeatTypes = seatTypes.slice();
+    draftSeatLevels = seatLevels.slice();
+    for (const x of document.querySelectorAll('#modeSegRow .seg-btn')) {
+      x.classList.toggle('active', x.dataset.mode === draftMode);
+    }
+    $('p2pLobbyBox').hidden = draftMode !== 'p2p';
+    $('assistPolicySelect').value = persist.assistPolicy;
+    $('rScoring').value = persist.rules.scoring;
+    $('rMust510K').checked = Boolean(persist.rules.mustPlay510K);
+    $('rAllowChaoDi').checked = Boolean(persist.rules.allowChaoDi);
+    $('rAllowNT').checked = Boolean(persist.rules.allowNoTrump);
+    $('rThrowPenalty').checked = Boolean(persist.rules.throwPenalty);
+    renderSeatConfigUI();
+    if (!$('modeDialog').open) $('modeDialog').showModal();
   }
 
   function renderPuzzleList() {
@@ -7310,11 +7467,14 @@ const RELEASE = 'v001';
   function setupP2PHost(transportMode) {
     if (!P2P) return;
     if (p2pTransport) p2pTransport.close();
+    playMode = 'p2p';
     p2pRoomCode = P2P.genRoomCode();
     p2pIsHost = true;
     p2pRole = 'player';
     p2pSeat = 0;
     p2pConnectedCount = 1;
+    p2pSeatPeers = new Map();
+    p2pMyHand = null;
     p2pTransport = new P2P.PeerTransport({
       mode: transportMode,
       roomCode: p2pRoomCode,
@@ -7333,15 +7493,25 @@ const RELEASE = 'v001';
           broadcastStateSync();
           return;
         }
-        p2pConnectedCount++;
-        const openSeat = seatTypes.indexOf('ai');
-        const seat = openSeat >= 1 ? openSeat : Math.min(3, p2pConnectedCount - 1);
+        let seat = p2pSeatPeers.get(pid);
+        if (seat === undefined) {
+          p2pConnectedCount++;
+          const openSeat = seatTypes.indexOf('ai');
+          seat = openSeat >= 1 ? openSeat : Math.min(3, p2pConnectedCount - 1);
+          p2pSeatPeers.set(pid, seat);
+        }
         seatTypes[seat] = 'human';
         p2pTransport.sendTo(pid, { type: 'seat_assigned', seat });
         startP2PRoundWithSRA();
       },
-      onPeerLeave: () => {
+      onPeerLeave: (pid) => {
+        if (p2pSeatPeers.has(pid)) {
+          const seat = p2pSeatPeers.get(pid);
+          p2pSeatPeers.delete(pid);
+          if (seat >= 1 && seat < 4) seatTypes[seat] = 'ai';
+        }
         broadcastStateSync();
+        scheduleAiIfNeeded();
       },
       onMessage: (msg) => {
         if (msg.type === 'action_bid') handleBidAction(msg.seat, msg.bid);
@@ -7363,9 +7533,11 @@ const RELEASE = 'v001';
     const norm = P2P.normalizeRoomCode(code);
     if (norm.length !== 4) { showToast(t().roomError); return; }
     if (p2pTransport) p2pTransport.close();
+    playMode = 'p2p';
     p2pRoomCode = norm;
     p2pIsHost = false;
     p2pRole = role;
+    p2pMyHand = null;
     p2pTransport = new P2P.PeerTransport({
       mode: transportMode,
       roomCode: norm,
@@ -7385,7 +7557,15 @@ const RELEASE = 'v001';
       onMessage: (msg) => {
         if (msg.type === 'seat_assigned') {
           p2pSeat = msg.seat;
+          if (game && Array.isArray(p2pMyHand)) game.hands[p2pSeat] = p2pMyHand.slice();
           renderAll();
+        } else if (msg.type === 'private_hand') {
+          if (p2pRole === 'player' && Array.isArray(msg.hand)) {
+            if (Number.isInteger(msg.seat)) p2pSeat = msg.seat;
+            p2pMyHand = msg.hand.slice();
+            if (game && p2pSeat >= 0 && p2pSeat < 4) game.hands[p2pSeat] = p2pMyHand.slice();
+            renderAll();
+          }
         } else if (msg.type === 'state_sync') {
           applyRemoteStateSync(msg.state);
         } else if (msg.type === 'undo_result') {
@@ -7428,7 +7608,11 @@ const RELEASE = 'v001';
 
     $('actionBtn').onclick = () => {
       if (!game) return;
-      if (game.phase === 'done') { startNewRound(); return; }
+      if (game.phase === 'done') {
+        if (reviewMode) { reviewMode = false; renderAll(); return; }
+        startNewRound();
+        return;
+      }
       const uids = Array.from(selectedUids);
       if (game.phase === 'bury') {
         if (playMode === 'p2p' && !p2pIsHost) {
@@ -7445,10 +7629,16 @@ const RELEASE = 'v001';
       }
     };
 
-    $('buryConfirmBtn').onclick = () => {
-      const uids = Array.from(selectedUids);
-      if (uids.length !== C.BOTTOM_SIZE) return;
-      handleBuryAction(game.dealer, uids);
+    $('trickCompass').onclick = () => {
+      if (trickHold) {
+        clearTrickHold();
+        renderCenter();
+        scheduleAiIfNeeded();
+      }
+    };
+    $('lastTrickBtn').onclick = () => {
+      showLastTrick = !showLastTrick;
+      renderCenter();
     };
 
     $('hintBtn').onclick = triggerHint;
@@ -7467,13 +7657,24 @@ const RELEASE = 'v001';
       renderBidAndBuryPanels();
     };
 
+    const requestNewRound = () => {
+      const inProgress = game && game.phase !== 'done' && game.actionLog.length > 0;
+      if (inProgress && Date.now() > newRoundConfirmUntil) {
+        newRoundConfirmUntil = Date.now() + 3500;
+        showToast(t().confirmNewRoundToast);
+        return;
+      }
+      newRoundConfirmUntil = 0;
+      startNewRound();
+    };
+
     $('undoBtn').onclick = requestUndo;
     $('mqUndoBtn').onclick = requestUndo;
     $('redoBtn').onclick = performForward;
     $('evalToggleBtn').onclick = toggleEval;
     $('mqEvalBtn').onclick = toggleEval;
-    $('newRoundBtn').onclick = () => startNewRound();
-    $('mqNewBtn').onclick = () => startNewRound();
+    $('newRoundBtn').onclick = requestNewRound;
+    $('mqNewBtn').onclick = requestNewRound;
     $('resultNextBtn').onclick = () => startNewRound();
     $('resultReplayBtn').onclick = () => {
       reviewMode = true;
@@ -7482,11 +7683,22 @@ const RELEASE = 'v001';
       else switchSideTab('record');
     };
 
-    $('modeBtn').onclick = () => { renderSeatConfigUI(); $('modeDialog').showModal(); };
-    $('mqModeBtn').onclick = () => { renderSeatConfigUI(); $('modeDialog').showModal(); };
+    $('modeBtn').onclick = () => openModeDialog();
+    $('mqModeBtn').onclick = () => openModeDialog();
+    $('modePuzzleBtn').onclick = () => {
+      $('modeDialog').close();
+      renderPuzzleList();
+      $('puzzleDialog').showModal();
+    };
 
     $('resetScoreBtn').onclick = () => {
       const b = activeScoreBucket();
+      if (b.rounds > 0 && Date.now() > resetConfirmUntil) {
+        resetConfirmUntil = Date.now() + 3500;
+        showToast(t().confirmResetToast);
+        return;
+      }
+      resetConfirmUntil = 0;
       b.nsWins = 0; b.ewWins = 0; b.rounds = 0; b.levels = [0, 0];
       savePersist();
       renderScoreboard();
@@ -7526,19 +7738,19 @@ const RELEASE = 'v001';
       btn.onclick = () => switchSideTab(btn.dataset.sideTarget);
     }
 
-    // Mode dialog segmented buttons
+    // Mode dialog segmented buttons (draft only — committed on Apply)
     for (const btn of document.querySelectorAll('#modeSegRow .seg-btn')) {
       btn.onclick = () => {
         for (const x of document.querySelectorAll('#modeSegRow .seg-btn')) x.classList.remove('active');
         btn.classList.add('active');
         const m = btn.dataset.mode;
-        playMode = m;
+        draftMode = m;
         // CRITICAL: Auto-fill human seats when switching Solo -> Pass & Play so anti-peek curtain triggers!
-        if (m === 'local' && countHumanSeats() < 2) {
-          seatTypes = ['human', 'human', 'human', 'human'];
+        if (m === 'local' && draftSeatTypes.filter(x => x === 'human').length < 2) {
+          draftSeatTypes = ['human', 'human', 'human', 'human'];
           renderSeatConfigUI();
         } else if (m === 'solo') {
-          seatTypes = ['human', 'ai', 'ai', 'ai'];
+          draftSeatTypes = ['human', 'ai', 'ai', 'ai'];
           renderSeatConfigUI();
         }
         $('p2pLobbyBox').hidden = m !== 'p2p';
@@ -7573,6 +7785,9 @@ const RELEASE = 'v001';
     }
 
     $('applyModeBtn').onclick = () => {
+      playMode = draftMode;
+      seatTypes = draftSeatTypes.slice();
+      seatLevels = draftSeatLevels.slice();
       persist.rules = C.normalizeRules({
         scoring: $('rScoring').value,
         mustPlay510K: $('rMust510K').checked,
@@ -7581,10 +7796,7 @@ const RELEASE = 'v001';
         throwPenalty: $('rThrowPenalty').checked
       });
       persist.assistPolicy = $('assistPolicySelect').value;
-      persist.felt = $('feltSelect').value;
-      persist.fourColor = $('fourColorToggle').checked;
       savePersist();
-      applyTheme();
       $('modeDialog').close();
       startNewRound();
     };
@@ -7660,12 +7872,28 @@ const RELEASE = 'v001';
       }
     };
 
-    // Keyboard shortcuts (? opens help, Esc closes open dialogs)
+    // Keyboard shortcuts (? help, Enter play/bury, H hint, S sort, Esc clear selection)
     document.addEventListener('keydown', ev => {
       if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
+      const anyDialogOpen = Boolean(document.querySelector('dialog[open]'));
       if (ev.key === '?' && !$('helpDialog').open) {
         ev.preventDefault();
         $('helpDialog').showModal();
+        return;
+      }
+      if (anyDialogOpen) return;
+      if (ev.key === 'Enter' && !$('actionBtn').disabled) {
+        ev.preventDefault();
+        $('actionBtn').click();
+      } else if ((ev.key === 'h' || ev.key === 'H') && !$('hintBtn').disabled) {
+        ev.preventDefault();
+        triggerHint();
+      } else if (ev.key === 's' || ev.key === 'S') {
+        ev.preventDefault();
+        $('sortBtn').click();
+      } else if (ev.key === 'Escape' && selectedUids.size > 0) {
+        ev.preventDefault();
+        $('clearSelBtn').click();
       }
     });
 
@@ -7704,9 +7932,8 @@ const RELEASE = 'v001';
     const qRoom = new URLSearchParams(location.search).get('room');
     if (qRoom && P2P) {
       $('joinRoomInput').value = P2P.normalizeRoomCode(qRoom);
-      playMode = 'p2p';
-      $('p2pLobbyBox').hidden = false;
       startNewRound();
+      openModeDialog('p2p');
       return;
     }
     startNewRound({ isFirstRound: true, dealer: 0, levels: [0, 0] });
