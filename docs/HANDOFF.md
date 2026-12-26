@@ -101,3 +101,12 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/tractor/version.js')
   - `stability-lint tractor`：0 error(s), 0 warn(s)。
   - 回歸測試：`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（含雙分頁 P2P 互異手牌同步）全數 PASS。
 - `[KNOWN_BUGS_CANDIDATE]` [P2P 悔棋分支被 `!allHumans` 遮蔽與客端暗牌廣播] 單機/同機共用 `if (!allHumans) undoLocally()` 會讓 `if (playMode === 'p2p')` 成為死碼導致客端誤退本地狀態，且客端 `action_bury` 等暗牌動作若誤用 `broadcast` 會洩漏給觀戰端 -> P2P 分支必優先於本地 `!allHumans` 判斷，客端私密動作一律 `sendTo(hostPeerId)` 並於 `filterForSpectator` 明確攔截。
+
+## 版面與互動規範對齊（2026-12-27）
+- **對齊依據**：最新 `POKER-GAME-SPEC.md` 5 大規範（參考 `tripeaks-solitaire/style.css` 黃金範本）。
+- **完成項目**：
+  1. **桌機 >= 960px 左側 100% 全滿屏大牌桌**：以 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方，左側 `.pane-table` 跨 `grid-row: 1 / 3` 頂到底滿屏；移置 `@media (min-width: 960px)` 至基礎規則之後並自適應放大桌布出牌區與雙排手牌（`--hand-card-w: clamp(54px, 5.1vw, 86px)`），手機 `<= 959px` 維持精簡頂列＋4 輕分頁＋0px 水平溢出。
+  2. **18 語系一致標示玩家所屬家別／方位**：`locales.js` 補齊全部 18 語系 `seat0..seat3` 與 `seatYouFmt`；`app.js` 新增 `myIdentitySeat()`／`seatLabelBase()`，於牌桌座位、莊家標籤、輪次橫幅、記牌斷門、計分板隊伍膠囊、出牌紀錄與結算明細一致標示（例：`南家（你）` / `South (You)`；觀戰者與交接遮罩／悔棋請求不誤標）。手機放寬 `.self-meta`/`.seat-top` `.seat-name` 避免截字。
+  3. **零遮擋 Pointer-Events Isolation ＋ 座標 Hit-Test**：`.tc-slot` 與 `svg.pcard-svg` 設 `pointer-events: none`，確保空槽與內嵌 SVG 不截獲點擊；`test-e2e-edge.mjs` 新增 `document.elementFromPoint` 驗證手牌可命中。
+  4. **消滅偽按鈕 ＋ 結算彈窗 × 關閉鍵**：`#evalStatusTag` 由 `<span>` 改為 `<button type="button">` 並綁定 `toggleEval()`（同步 `aria-pressed` 與 `.on` 狀態，手機最小高度 `44px`）；`#roundResult` 新增 `#resultCloseBtn`（`×`，支援 `Esc` 與 RTL 定位）切換 `reviewMode` 檢視殘餘牌面，保留 `#actionBtn`「查看結算」重新開啟。
+- **驗證結果**：`node tools/offline.mjs` 已重建 `offline.html`；`node --test tools/verify.mjs` 17/17 PASS；`stability-lint tractor` 0 error / 0 warn；`node tools/test-e2e-edge.mjs` PASS（桌機 1280×800 左桌頂對齊／滿高／牌面放大／0px 溢出、手機 390×844 `de` 與 `ar` RTL 0px 溢出、方位標示、評估開關膠囊可點切換、結算彈窗 `×` 可關、座標 Hit-Test、P2P 雙分頁 `47NN`、0 console error）。

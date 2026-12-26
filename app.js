@@ -139,8 +139,22 @@
     return out;
   }
 
-  function seatLabel(seat) {
+  function myIdentitySeat() {
+    if (playMode === 'p2p') return p2pRole === 'player' ? p2pSeat : -1;
+    if (playMode === 'solo') return 0;
+    if (countHumanSeats() === 1) return seatTypes.indexOf('human');
+    if (game && !needCurtainNow() && isHumanSeat(game.turnSeat)) return game.turnSeat;
+    return -1;
+  }
+
+  function seatLabelBase(seat) {
     return t()['seat' + seat] || ('P' + seat);
+  }
+
+  function seatLabel(seat) {
+    const base = seatLabelBase(seat);
+    if (seat === myIdentitySeat()) return fmt(t().seatYouFmt || '{s} (You)', { s: base });
+    return base;
   }
 
   function strainSymbol(suit) {
@@ -322,7 +336,7 @@
     if (!curtain) return;
     if (needCurtainNow()) {
       passCurtainSeat = game.turnSeat;
-      $('curtainTitle').textContent = fmt(t().passCurtainTitle, { p: seatLabel(passCurtainSeat) });
+      $('curtainTitle').textContent = fmt(t().passCurtainTitle, { p: seatLabelBase(passCurtainSeat) });
       $('curtainDesc').textContent = t().passCurtainDesc;
       curtain.hidden = false;
     } else {
@@ -507,7 +521,7 @@
     }
     // Pass & Play human-to-human consent dialog
     pendingUndoReq = { requester: game.turnSeat };
-    $('undoReqDesc').textContent = fmt(t().undoReqDesc, { p: seatLabel(game.turnSeat) });
+    $('undoReqDesc').textContent = fmt(t().undoReqDesc, { p: seatLabelBase(game.turnSeat) });
     $('undoReqDialog').showModal();
   }
 
@@ -851,7 +865,7 @@
     } else if (game.phase === 'chaodi') {
       banner.textContent = w.phaseChaoDi + ' · ' + seatLabel(game.turnSeat);
     } else {
-      banner.textContent = isHumanSeat(game.turnSeat) ? w.yourTurn : seatLabel(game.turnSeat);
+      banner.textContent = isHumanSeat(game.turnSeat) ? (seatLabel(game.turnSeat) + ' · ' + w.yourTurn) : seatLabel(game.turnSeat);
     }
 
     let displayPlays = game.currentTrick;
@@ -1089,6 +1103,7 @@
     if ($('evalStatusTag')) {
       $('evalStatusTag').textContent = persist.evalOn ? t().evalOn : t().evalOff;
       $('evalStatusTag').classList.toggle('on', persist.evalOn);
+      $('evalStatusTag').setAttribute('aria-pressed', persist.evalOn ? 'true' : 'false');
     }
     if (!game) return;
     const actBtn = $('actionBtn');
@@ -1125,11 +1140,14 @@
     const bucket = activeScoreBucket();
     const nsLv = C.levelLabelOf(bucket.levels[0]);
     const ewLv = C.levelLabelOf(bucket.levels[1]);
+    const mySeat = myIdentitySeat();
+    const nsTag = mySeat >= 0 && mySeat % 2 === 0 ? '<span class="sb-you-tag">' + seatLabel(mySeat) + '</span>' : '';
+    const ewTag = mySeat >= 0 && mySeat % 2 === 1 ? '<span class="sb-you-tag">' + seatLabel(mySeat) + '</span>' : '';
     grid.innerHTML =
-      '<div class="sb-team"><div class="sb-team-head"><i class="team-dot ns"></i>' + w.teamNS + '</div>' +
+      '<div class="sb-team"><div class="sb-team-head"><i class="team-dot ns"></i><span>' + w.teamNS + '</span>' + nsTag + '</div>' +
       '<div class="sb-team-score">' + w.levelLabel + ' ' + nsLv + '</div>' +
       '<div class="sb-team-sub">' + w.winsLabel + ': ' + bucket.nsWins + ' · ' + w.roundLabel + ' ' + bucket.rounds + '</div></div>' +
-      '<div class="sb-team"><div class="sb-team-head"><i class="team-dot ew"></i>' + w.teamEW + '</div>' +
+      '<div class="sb-team"><div class="sb-team-head"><i class="team-dot ew"></i><span>' + w.teamEW + '</span>' + ewTag + '</div>' +
       '<div class="sb-team-score">' + w.levelLabel + ' ' + ewLv + '</div>' +
       '<div class="sb-team-sub">' + w.winsLabel + ': ' + bucket.ewWins + ' · ' + w.roundLabel + ' ' + bucket.rounds + '</div></div>';
     $('scoreScopeNote').textContent = playMode === 'solo' ? w.modeSolo : w.modeLocal + ' / ' + w.modeP2P;
@@ -1300,8 +1318,11 @@
       turnover_up: w.outcomeTurnoverUp,
       champion: w.outcomeChampion
     };
+    const mySeat = myIdentitySeat();
+    const myTeam = mySeat >= 0 ? mySeat % 2 : -1;
+    const teamLabel = team => (team === 0 ? w.teamNS : w.teamEW) + (myTeam === team ? ' · ' + seatLabel(mySeat) : '');
     $('resultHeadline').textContent = outcomeMap[r.outcomeTag] || w.roundComplete;
-    $('resultSub').textContent = (r.winnerTeam === 0 ? w.teamNS : w.teamEW) + ' · ' +
+    $('resultSub').textContent = teamLabel(r.winnerTeam) + ' · ' +
       w.levelLabel + ' ' + C.levelLabelOf(r.prevLevels[0]) + '/' + C.levelLabelOf(r.prevLevels[1]) +
       ' → ' + C.levelLabelOf(r.nextLevels[0]) + '/' + C.levelLabelOf(r.nextLevels[1]);
 
@@ -1321,8 +1342,8 @@
       game.bottom.map(u => '<span class="mini-bot-card">' + PC.renderCardSVG(u, { fourColor: persist.fourColor, isPoint: C.pointsOf(u) > 0, compact: true }) + '</span>').join('');
 
     $('resultScores').innerHTML =
-      '<div class="rs-box"><span>' + w.teamNS + '</span><strong>' + w.levelLabel + ' ' + C.levelLabelOf(r.nextLevels[0]) + '</strong></div>' +
-      '<div class="rs-box"><span>' + w.teamEW + '</span><strong>' + w.levelLabel + ' ' + C.levelLabelOf(r.nextLevels[1]) + '</strong></div>';
+      '<div class="rs-box"><span>' + teamLabel(0) + '</span><strong>' + w.levelLabel + ' ' + C.levelLabelOf(r.nextLevels[0]) + '</strong></div>' +
+      '<div class="rs-box"><span>' + teamLabel(1) + '</span><strong>' + w.levelLabel + ' ' + C.levelLabelOf(r.nextLevels[1]) + '</strong></div>';
 
     ov.hidden = false;
   }
@@ -1437,7 +1458,7 @@
       const row = document.createElement('div');
       row.className = 'seat-cfg-row';
       const lbl = document.createElement('span');
-      lbl.textContent = seatLabel(s);
+      lbl.textContent = seatLabelBase(s);
       const sel = document.createElement('select');
       sel.className = 'ctrl-select';
       sel.dataset.seat = String(s);
@@ -1589,7 +1610,7 @@
         } else if (msg.type === 'undo_request') {
           if (!Number.isInteger(senderSeat)) return;
           pendingUndoReq = { requester: senderSeat, remote: true, peerId: fromPeer };
-          $('undoReqDesc').textContent = fmt(t().undoReqDesc, { p: seatLabel(senderSeat) });
+          $('undoReqDesc').textContent = fmt(t().undoReqDesc, { p: seatLabelBase(senderSeat) });
           $('undoReqDialog').showModal();
         }
       }
@@ -1754,9 +1775,14 @@
     $('mqUndoBtn').onclick = requestUndo;
     $('redoBtn').onclick = performForward;
     $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('mqEvalBtn').onclick = toggleEval;
     $('newRoundBtn').onclick = requestNewRound;
     $('mqNewBtn').onclick = requestNewRound;
+    $('resultCloseBtn').onclick = () => {
+      reviewMode = true;
+      renderAll();
+    };
     $('resultNextBtn').onclick = () => {
       if (playMode === 'p2p' && !p2pIsHost) return;
       startNewRound();
@@ -1983,6 +2009,10 @@
       } else if (ev.key === 's' || ev.key === 'S') {
         ev.preventDefault();
         $('sortBtn').click();
+      } else if (ev.key === 'Escape' && $('roundResult') && !$('roundResult').hidden) {
+        ev.preventDefault();
+        reviewMode = true;
+        renderAll();
       } else if (ev.key === 'Escape' && selectedUids.size > 0) {
         ev.preventDefault();
         $('clearSelBtn').click();

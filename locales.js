@@ -149,6 +149,7 @@
     seat1: 'West',
     seat2: 'North',
     seat3: 'East',
+    seatYouFmt: '{s} (You)',
     teamNS: 'NS Team',
     teamEW: 'EW Team',
     aiLabel: 'AI',
@@ -369,6 +370,7 @@
     seat1: '西家',
     seat2: '北家',
     seat3: '東家',
+    seatYouFmt: '{s}（你）',
     teamNS: '南北隊',
     teamEW: '東西隊',
     aiLabel: '電腦',
@@ -593,6 +595,7 @@
     resetAndReload: '重置设置并刷新',
     reloadOnly: '刷新页面',
     seat0: '南家', seat1: '西家', seat2: '北家', seat3: '东家',
+    seatYouFmt: '{s}（你）',
     teamNS: '南北队', teamEW: '东西队', aiLabel: '电脑', humanLabel: '真人', dealerBadge: '庄',
     phaseBid: '亮主中', phaseBury: '扣底 8 张', phaseChaoDi: '炒底中', phasePlay: '出牌中', phaseDone: '本局结算',
     yourTurn: '轮到你了', passBtn: '不亮／过', singleBid: '单亮', pairBid: '双反',
@@ -632,6 +635,7 @@
     'zh-CN': ZH_CN,
     ja: makePack({
       appTitle: 'トラクター80分', modeSolo: 'AI対戦', modeLocal: 'パス＆プレイ', modeP2P: 'オンライン',
+      seat0: '南家', seat1: '西家', seat2: '北家', seat3: '東家', seatYouFmt: '{s}（あなた）',
       tabTable: '卓', tabTracker: '残札', tabRecord: '棋譜', tabEval: '評価',
       undo: '↶ 待った', forward: '↷ 進む', evalBtn: '◎ 評価', newRound: '↺ 新局', modeMenu: '☰ モード',
       play: '出す', hint: 'ヒント', sortSuit: 'マーク順', sortRank: 'ランク順', deselect: '解除',
@@ -647,6 +651,7 @@
     }),
     ko: makePack({
       appTitle: '트랙터 80점', modeSolo: 'AI 대전', modeLocal: '패스 앤 플레이', modeP2P: '온라인',
+      seat0: '남', seat1: '서', seat2: '북', seat3: '동', seatYouFmt: '{s} (나)',
       tabTable: '테이블', tabTracker: '패 기록', tabRecord: '기보', tabEval: '평가',
       undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', newRound: '↺ 새 판', modeMenu: '☰ 모드',
       play: '내기', hint: '힌트', sortSuit: '무늬순', sortRank: '숫자순', deselect: '해제',
@@ -662,6 +667,7 @@
     }),
     es: makePack({
       appTitle: 'Tractor 80 Puntos', modeSolo: 'Contra IA', modeLocal: 'Turnos locales', modeP2P: 'P2P en línea',
+      seat0: 'Sur', seat1: 'Oeste', seat2: 'Norte', seat3: 'Este', seatYouFmt: '{s} (Tú)',
       tabTable: 'Mesa', tabTracker: 'Conteo', tabRecord: 'Historial', tabEval: 'Evaluar',
       undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Eval', newRound: '↺ Nueva', modeMenu: '☰ Modo',
       play: 'Jugar', hint: 'Pista', sortSuit: 'Por palo', sortRank: 'Por valor', deselect: 'Limpiar',
@@ -677,6 +683,7 @@
     }),
     pt: makePack({
       appTitle: 'Tractor 80 Pontos', modeSolo: 'Contra IA', modeLocal: 'No dispositivo', modeP2P: 'P2P Online',
+      seat0: 'Sul', seat1: 'Oeste', seat2: 'Norte', seat3: 'Leste', seatYouFmt: '{s} (Você)',
       tabTable: 'Mesa', tabTracker: 'Cartas', tabRecord: 'Registro', tabEval: 'Avaliar',
       undo: '↶ Desfazer', forward: '↷ Avançar', evalBtn: '◎ Aval.', newRound: '↺ Nova', modeMenu: '☰ Modo',
       play: 'Jogar', hint: 'Dica', sortSuit: 'Por naipe', sortRank: 'Por valor', deselect: 'Limpar',
@@ -692,6 +699,7 @@
     }),
     fr: makePack({
       appTitle: 'Tracteur 80 Points', modeSolo: 'Solo vs IA', modeLocal: 'Même écran', modeP2P: 'P2P en ligne',
+      seat0: 'Sud', seat1: 'Ouest', seat2: 'Nord', seat3: 'Est', seatYouFmt: '{s} (Vous)',
       tabTable: 'Table', tabTracker: 'Suivi', tabRecord: 'Journal', tabEval: 'Éval',
       undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', newRound: '↺ Nouvelle', modeMenu: '☰ Mode',
       play: 'Jouer', hint: 'Indice', sortSuit: 'Par couleur', sortRank: 'Par rang', deselect: 'Effacer',
@@ -707,6 +715,7 @@
     }),
     de: makePack({
       appTitle: 'Traktor 80 Punkte', modeSolo: 'Gegen KI', modeLocal: 'Ein Gerät', modeP2P: 'Online-P2P',
+      seat0: 'Süd', seat1: 'West', seat2: 'Nord', seat3: 'Ost', seatYouFmt: '{s} (Du)',
       tabTable: 'Tisch', tabTracker: 'Zähler', tabRecord: 'Verlauf', tabEval: 'Analyse',
       undo: '↶ Zurück', forward: '↷ Vor', evalBtn: '◎ Analyse', newRound: '↺ Neu', modeMenu: '☰ Modus',
       play: 'Spielen', hint: 'Tipp', sortSuit: 'Nach Farbe', sortRank: 'Nach Wert', deselect: 'Leeren',
@@ -722,6 +731,7 @@
     }),
     it: makePack({
       appTitle: 'Trattore 80 Punti', modeSolo: 'Contro IA', modeLocal: 'Stesso schermo', modeP2P: 'P2P Online',
+      seat0: 'Sud', seat1: 'Ovest', seat2: 'Nord', seat3: 'Est', seatYouFmt: '{s} (Tu)',
       tabTable: 'Tavolo', tabTracker: 'Carte', tabRecord: 'Storico', tabEval: 'Valuta',
       undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Valuta', newRound: '↺ Nuova', modeMenu: '☰ Modo',
       play: 'Gioca', hint: 'Aiuto', sortSuit: 'Per seme', sortRank: 'Per valore', deselect: 'Pulisci',
@@ -737,6 +747,7 @@
     }),
     ru: makePack({
       appTitle: 'Трактор 80 очков', modeSolo: 'Против ИИ', modeLocal: 'На одном уст.', modeP2P: 'Онлайн P2P',
+      seat0: 'Юг', seat1: 'Запад', seat2: 'Север', seat3: 'Восток', seatYouFmt: '{s} (Вы)',
       tabTable: 'Стол', tabTracker: 'Карты', tabRecord: 'Запись', tabEval: 'Оценка',
       undo: '↶ Отмена', forward: '↷ Вперёд', evalBtn: '◎ Оценка', newRound: '↺ Новая', modeMenu: '☰ Режим',
       play: 'Ход', hint: 'Совет', sortSuit: 'По масти', sortRank: 'По рангу', deselect: 'Сброс',
@@ -752,6 +763,7 @@
     }),
     tr: makePack({
       appTitle: 'Traktör 80 Puan', modeSolo: 'Yapay Zeka', modeLocal: 'Aynı Cihaz', modeP2P: 'Çevrimiçi P2P',
+      seat0: 'Güney', seat1: 'Batı', seat2: 'Kuzey', seat3: 'Doğu', seatYouFmt: '{s} (Sen)',
       tabTable: 'Masa', tabTracker: 'Takip', tabRecord: 'Kayıt', tabEval: 'Analiz',
       undo: '↶ Geri Al', forward: '↷ İleri', evalBtn: '◎ Analiz', newRound: '↺ Yeni', modeMenu: '☰ Mod',
       play: 'Oyna', hint: 'İpucu', sortSuit: 'Renk', sortRank: 'Değer', deselect: 'Temizle',
@@ -767,6 +779,7 @@
     }),
     ar: makePack({
       appTitle: 'تراكتور 80 نقطة', modeSolo: 'ضد الذكاء', modeLocal: 'نفس الجهاز', modeP2P: 'P2P مباشر',
+      seat0: 'الجنوب', seat1: 'الغرب', seat2: 'الشمال', seat3: 'الشرق', seatYouFmt: '{s} (أنت)',
       tabTable: 'الطاولة', tabTracker: 'الأوراق', tabRecord: 'السجل', tabEval: 'تقييم',
       undo: '↶ تراجع', forward: '↷ تقدم', evalBtn: '◎ تقييم', newRound: '↺ جديد', modeMenu: '☰ الوضع',
       play: 'العب', hint: 'تلميح', sortSuit: 'حسب النوع', sortRank: 'حسب الرتبة', deselect: 'مسح',
@@ -782,6 +795,7 @@
     }),
     hi: makePack({
       appTitle: 'ट्रैक्टर 80 अंक', modeSolo: 'AI के विरुद्ध', modeLocal: 'एक डिवाइस', modeP2P: 'ऑनलाइन P2P',
+      seat0: 'दक्षिण', seat1: 'पश्चिम', seat2: 'उत्तर', seat3: 'पूर्व', seatYouFmt: '{s} (आप)',
       tabTable: 'टेबल', tabTracker: 'कार्ड', tabRecord: 'रिकॉर्ड', tabEval: 'मूल्यांकन',
       undo: '↶ पूर्ववत', forward: '↷ आगे', evalBtn: '◎ मूल्यांकन', newRound: '↺ नया', modeMenu: '☰ मोड',
       play: 'खेलें', hint: 'संकेत', sortSuit: 'रंग अनुसार', sortRank: 'क्रम अनुसार', deselect: 'साफ़ करें',
@@ -797,6 +811,7 @@
     }),
     bn: makePack({
       appTitle: 'ট্র্যাক্টর ৮০ পয়েন্ট', modeSolo: 'AI বনাম', modeLocal: 'একই ডিভাইস', modeP2P: 'অনলাইন P2P',
+      seat0: 'দক্ষিণ', seat1: 'পশ্চিম', seat2: 'উত্তর', seat3: 'পূর্ব', seatYouFmt: '{s} (আপনি)',
       tabTable: 'টেবিল', tabTracker: 'কার্ড', tabRecord: 'রেকর্ড', tabEval: 'মূল্যায়ন',
       undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে', evalBtn: '◎ মূল্যায়ন', newRound: '↺ নতুন', modeMenu: '☰ মোড',
       play: 'খেলুন', hint: 'ইঙ্গিত', sortSuit: 'সুট অনুযায়ী', sortRank: 'মান অনুযায়ী', deselect: 'মুছুন',
@@ -812,6 +827,7 @@
     }),
     id: makePack({
       appTitle: 'Traktor 80 Poin', modeSolo: 'Lawan AI', modeLocal: 'Satu Perangkat', modeP2P: 'P2P Daring',
+      seat0: 'Selatan', seat1: 'Barat', seat2: 'Utara', seat3: 'Timur', seatYouFmt: '{s} (Anda)',
       tabTable: 'Meja', tabTracker: 'Kartu', tabRecord: 'Catatan', tabEval: 'Evaluasi',
       undo: '↶ Urungkan', forward: '↷ Maju', evalBtn: '◎ Eval', newRound: '↺ Baru', modeMenu: '☰ Mode',
       play: 'Main', hint: 'Petunjuk', sortSuit: 'Urut Bunga', sortRank: 'Urut Angka', deselect: 'Batal',
@@ -827,6 +843,7 @@
     }),
     vi: makePack({
       appTitle: 'Máy kéo 80 điểm', modeSolo: 'Đấu AI', modeLocal: 'Chung máy', modeP2P: 'P2P Online',
+      seat0: 'Nam', seat1: 'Tây', seat2: 'Bắc', seat3: 'Đông', seatYouFmt: '{s} (Bạn)',
       tabTable: 'Bàn', tabTracker: 'Đếm bài', tabRecord: 'Ghi chép', tabEval: 'Đánh giá',
       undo: '↶ Hoàn tác', forward: '↷ Đi tiếp', evalBtn: '◎ Đánh giá', newRound: '↺ Ván mới', modeMenu: '☰ Chế độ',
       play: 'Đánh', hint: 'Gợi ý', sortSuit: 'Theo chất', sortRank: 'Theo số', deselect: 'Bỏ chọn',
@@ -842,6 +859,7 @@
     }),
     th: makePack({
       appTitle: 'แทรกเตอร์ 80 แต้ม', modeSolo: 'แข่งกับ AI', modeLocal: 'เล่นผลัดเครื่อง', modeP2P: 'ออนไลน์ P2P',
+      seat0: 'ใต้', seat1: 'ตะวันตก', seat2: 'เหนือ', seat3: 'ตะวันออก', seatYouFmt: '{s} (คุณ)',
       tabTable: 'โต๊ะ', tabTracker: 'นับไพ่', tabRecord: 'บันทึก', tabEval: 'วิเคราะห์',
       undo: '↶ ย้อนกลับ', forward: '↷ ถัดไป', evalBtn: '◎ วิเคราะห์', newRound: '↺ เริ่มใหม่', modeMenu: '☰ โหมด',
       play: 'ลงไพ่', hint: 'คำใบ้', sortSuit: 'ตามดอก', sortRank: 'ตามแต้ม', deselect: 'ล้าง',

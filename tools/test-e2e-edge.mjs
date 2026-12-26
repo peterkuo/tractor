@@ -116,22 +116,52 @@ async function openTab(targetUrl) {
 try {
   await getJSON(`http://127.0.0.1:${debugPort}/json/version`);
 
-  // 1. Desktop 1280x800 single-page dual-pane + Button Liveness + QR <svg>
+  // 1. Desktop 1280x800 full-height left table + topbar in right sidebar + Seat compass + Hit-Test + QR <svg>
   const desk = await openTab(url + '?lang=zh-TW');
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(800);
-  const dInfo = await desk.client.eval(`({
-    title: document.title,
-    cards: document.querySelectorAll('#playerHand .card-btn').length,
-    overflow: document.documentElement.scrollWidth - window.innerWidth,
-    lang: document.documentElement.lang,
-    version: document.getElementById('version').textContent,
-    trackerCells: document.querySelectorAll('#deckMatrix .dm-cell').length
-  })`);
+  const dInfo = await desk.client.eval(`(() => {
+    const tbl = document.querySelector('.pane-table').getBoundingClientRect();
+    const top = document.querySelector('.topbar').getBoundingClientRect();
+    const side = document.getElementById('paneSide').getBoundingClientRect();
+    const card = document.querySelector('#playerHand .card-btn');
+    const cr = card ? card.getBoundingClientRect() : null;
+    const hitEl = cr ? document.elementFromPoint(cr.left + cr.width * 0.5, cr.bottom - 10) : null;
+    return {
+      title: document.title,
+      cards: document.querySelectorAll('#playerHand .card-btn').length,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      lang: document.documentElement.lang,
+      version: document.getElementById('version').textContent,
+      trackerCells: document.querySelectorAll('#deckMatrix .dm-cell').length,
+      tblTop: Math.round(tbl.top),
+      topTop: Math.round(top.top),
+      tblLeft: Math.round(tbl.left),
+      topLeft: Math.round(top.left),
+      tblHeight: Math.round(tbl.height),
+      sideWidth: Math.round(side.width),
+      cardW: cr ? Math.round(cr.width) : 0,
+      cardHitOk: Boolean(hitEl && (hitEl === card || card.contains(hitEl))),
+      seat0Name: document.getElementById('seat0Name').textContent,
+      scoreboardText: document.getElementById('scoreboardGrid').textContent,
+      voidsText: document.getElementById('voidMatrix').textContent,
+      evalTagName: document.getElementById('evalStatusTag').tagName
+    };
+  })()`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.ok(dInfo.cards >= 25, `Desktop hand should render 25+ cards, got ${dInfo.cards}`);
   assert.ok(dInfo.overflow <= 0, `Desktop horizontal overflow: ${dInfo.overflow}px`);
   assert.equal(dInfo.trackerCells, 54, `108-card tracker should show 54 distinct cardIds, got ${dInfo.trackerCells}`);
+  assert.ok(dInfo.tblTop <= dInfo.topTop + 1, `Left table top (${dInfo.tblTop}) must align with right topbar top (${dInfo.topTop})`);
+  assert.ok(dInfo.tblLeft < dInfo.topLeft, `Left table (${dInfo.tblLeft}) must sit left of topbar (${dInfo.topLeft})`);
+  assert.ok(dInfo.tblHeight >= 750, `Desktop left table must fill height (>=750px), got ${dInfo.tblHeight}px`);
+  assert.ok(dInfo.sideWidth >= 306 && dInfo.sideWidth <= 346, `Right sidebar width should be 308-344px, got ${dInfo.sideWidth}px`);
+  assert.ok(dInfo.cardW >= 54, `Desktop cards should scale larger (>=54px), got ${dInfo.cardW}px`);
+  assert.equal(dInfo.cardHitOk, true, 'Visible hand card must pass elementFromPoint hit-test!');
+  assert.equal(dInfo.seat0Name, '南家（你）', `Seat 0 must show compass + (你), got ${dInfo.seat0Name}`);
+  assert.ok(dInfo.scoreboardText.includes('南家（你）'), 'Scoreboard must indicate player seat compass!');
+  assert.ok(dInfo.voidsText.includes('南家（你）'), 'Tracker voids must indicate player seat compass!');
+  assert.equal(dInfo.evalTagName, 'BUTTON', '#evalStatusTag must be a real <button>, not a fake-affordance <span>!');
 
   // Test Share Dialog QR <svg> rendered
   await desk.client.eval(`document.getElementById('shareBtn').click();`);
@@ -140,11 +170,32 @@ try {
   assert.equal(qrOk, true, 'Share dialog MUST render actual QR <svg>!');
   await desk.client.eval(`document.getElementById('shareDialog').close();`);
 
-  // Test Eval toggle switches side tab and populates analysis
+  // Test Eval toggle switches side tab and populates analysis; test #evalStatusTag pill button toggles it OFF and back ON
   await desk.client.eval(`document.getElementById('evalToggleBtn').click();`);
   await wait(250);
-  const evalOn = await desk.client.eval(`document.getElementById('evalToggleBtn').getAttribute('aria-pressed') === 'true' && document.getElementById('paneSide').dataset.sideTab === 'eval'`);
-  assert.equal(evalOn, true, 'Eval toggle must activate side eval panel!');
+  const evalOn = await desk.client.eval(`({
+    pressed: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'),
+    pillPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    pillText: document.getElementById('evalStatusTag').textContent,
+    sideTab: document.getElementById('paneSide').dataset.sideTab
+  })`);
+  assert.equal(evalOn.pressed, 'true', 'Eval toggle must activate side eval panel!');
+  assert.equal(evalOn.pillPressed, 'true', '#evalStatusTag must reflect ON state!');
+  assert.equal(evalOn.sideTab, 'eval', 'Eval toggle must switch to eval tab!');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click();`);
+  await wait(150);
+  const evalOffViaPill = await desk.client.eval(`({
+    pressed: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'),
+    pillPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    pillText: document.getElementById('evalStatusTag').textContent
+  })`);
+  assert.equal(evalOffViaPill.pressed, 'false', 'Clicking #evalStatusTag must toggle eval OFF!');
+  assert.equal(evalOffViaPill.pillPressed, 'false', '#evalStatusTag aria-pressed must switch to false!');
+  assert.notEqual(evalOffViaPill.pillText, evalOn.pillText, '#evalStatusTag label must update on click!');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click();`);
+  await wait(150);
+  const evalReOn = await desk.client.eval(`document.getElementById('evalToggleBtn').getAttribute('aria-pressed') === 'true'`);
+  assert.equal(evalReOn, true, 'Clicking #evalStatusTag again must toggle eval back ON!');
 
   // Test Sort button switches mode
   const sortBefore = await desk.client.eval(`document.getElementById('sortBtn').textContent`);
@@ -162,8 +213,25 @@ try {
   await wait(250);
   await desk.client.eval(`for (const b of document.querySelectorAll('#playerHand .card-btn')) b.click(); document.getElementById('actionBtn').click();`);
   await wait(250);
-  const pz10Done = await desk.client.eval(`!document.getElementById('roundResult').hidden`);
-  assert.equal(pz10Done, true, 'Puzzle #10 must complete and show result overlay when JR+JR is played!');
+  const pz10Res = await desk.client.eval(`({
+    open: !document.getElementById('roundResult').hidden,
+    scoresText: document.getElementById('resultScores').textContent,
+    hasClose: Boolean(document.getElementById('resultCloseBtn'))
+  })`);
+  assert.equal(pz10Res.open, true, 'Puzzle #10 must complete and show result overlay when JR+JR is played!');
+  assert.equal(pz10Res.hasClose, true, 'Result overlay must have × close button!');
+  assert.ok(pz10Res.scoresText.includes('南家（你）'), 'Result overlay scores must label player seat compass!');
+  await desk.client.eval(`document.getElementById('resultCloseBtn').click();`);
+  await wait(150);
+  const closedState = await desk.client.eval(`({
+    hidden: document.getElementById('roundResult').hidden,
+    actionDisabled: document.getElementById('actionBtn').disabled
+  })`);
+  assert.equal(closedState.hidden, true, 'Clicking × on result overlay must dismiss it so user can inspect the table!');
+  assert.equal(closedState.actionDisabled, false, 'After dismissing result overlay, Show Summary button must stay enabled!');
+  await desk.client.eval(`document.getElementById('actionBtn').click();`);
+  await wait(150);
+  assert.equal(await desk.client.eval(`!document.getElementById('roundResult').hidden`), true, 'Clicking Show Summary must reopen result overlay!');
 
   // Test Pass & Play anti-peek curtain automatically triggers!
   await desk.client.eval(`document.getElementById('modeBtn').click(); document.querySelector('#modeSegRow [data-mode="local"]').click(); document.getElementById('applyModeBtn').click();`);

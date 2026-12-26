@@ -130,11 +130,12 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .workspace {
   flex: 1; min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.92fr) minmax(336px, 1fr);
+  grid-template-columns: minmax(0, 1.92fr) minmax(308px, 344px);
   gap: 10px;
   padding: 8px 10px 10px;
   overflow: hidden;
 }
+
 .pane-table { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .table-felt {
   position: relative; flex: 1; min-height: 0;
@@ -212,7 +213,7 @@ html[data-felt="linen"] .seat-role.role-dlr { color: #7a4f00; }
 }
 .tc-slot {
   position: absolute; display: flex; align-items: center; justify-content: center;
-  max-width: 128px; min-height: 54px;
+  max-width: 128px; min-height: 54px; pointer-events: none;
 }
 .tc-top { top: 4px; left: 50%; transform: translateX(-50%); }
 .tc-bottom { bottom: 4px; left: 50%; transform: translateX(-50%); }
@@ -220,6 +221,7 @@ html[data-felt="linen"] .seat-role.role-dlr { color: #7a4f00; }
 .tc-right { right: 6px; top: 50%; transform: translateY(-50%); }
 .tc-card-wrap { width: 38px; height: 54px; flex: 0 0 auto; margin-left: -21px; }
 .tc-card-wrap:first-child { margin-left: 0; }
+.tc-slot svg.pcard-svg, .card-btn svg.pcard-svg { pointer-events: none; }
 .tc-slot svg.pcard-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.32)); }
 .tc-slot.winner svg.pcard-svg { filter: drop-shadow(0 0 8px rgba(240, 201, 105, 0.95)); }
 .trick-compass.holding { border-color: rgba(240, 201, 105, 0.65); cursor: pointer; }
@@ -342,12 +344,19 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
   background: rgba(15, 22, 18, 0.68); padding: 12px;
 }
 .result-card {
+  position: relative;
   width: min(520px, 100%); max-height: 100%; overflow-y: auto;
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); border-radius: 14px; padding: 14px;
   display: flex; flex-direction: column; gap: 8px;
 }
-.result-title { margin: 0; font-size: 1.15rem; text-align: center; }
+.result-close-btn {
+  position: absolute; top: 8px; right: 8px;
+  width: 34px; height: 34px; min-width: 34px; min-height: 34px;
+  font-size: 1.05rem; z-index: 2;
+}
+html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
+.result-title { margin: 0; padding: 0 36px; font-size: 1.15rem; text-align: center; }
 .result-sub { margin: 0; font-size: 0.86rem; color: var(--muted); text-align: center; }
 .result-crypto {
   text-align: center; font-size: 0.76rem; font-weight: 700;
@@ -391,7 +400,12 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
 
 .team-sb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .sb-team { padding: 6px 8px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.sb-team-head { display: flex; align-items: center; gap: 5px; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+.sb-team-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+.sb-you-tag {
+  font-size: 0.66rem; font-weight: 700; color: var(--accent);
+  background: #e1efe7; border: 1px solid #a9d1ba; border-radius: 999px;
+  padding: 0 6px; white-space: nowrap;
+}
 .sb-team-score { font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
 .sb-team-sub { font-size: 0.69rem; color: var(--muted); }
 .score-scope-note { font-size: 0.69rem; color: var(--muted); margin-top: 4px; }
@@ -441,8 +455,15 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
 .move-log li { border-bottom: 1px dashed #e2dccf; padding-bottom: 3px; }
 
 /* Eval panel */
-.status-pill { font-size: 0.69rem; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 700; }
-.status-pill.on { background: #d8efe1; color: #1e5e38; }
+.status-pill {
+  font-size: 0.72rem; padding: 2px 10px; min-height: 28px; min-width: 40px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--muted); font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.12s, border-color 0.12s;
+}
+.status-pill:hover { background: var(--bg); border-color: var(--accent); }
+.status-pill.on { background: #d8efe1; border-color: #6ab188; color: #1e5e38; }
 .eval-body { display: flex; flex-direction: column; gap: 6px; font-size: 0.79rem; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-hero { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; }
@@ -529,6 +550,65 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
   max-width: calc(100vw - 24px); text-align: center; margin: 0; pointer-events: none;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row { flex-wrap: wrap; row-gap: 2px; }
+  .top-controls { width: 100%; justify-content: space-between; min-width: 0; }
+  .lang-select { flex: 1 1 auto; min-width: 0; }
+  .pane-side { grid-column: 2; grid-row: 2; padding-top: 8px; }
+  .side-toolbar { gap: 4px; }
+  .tool-btn { height: 32px; padding: 0 7px; font-size: 0.76rem; }
+
+  /* Adaptive enlarged table & cards for full-height desktop felt */
+  .table-felt { padding: 9px 14px 10px; }
+  .seat-chip { font-size: 0.78rem; padding: 3px 10px; gap: 5px; }
+  .trick-compass {
+    width: clamp(280px, 34vw, 480px);
+    height: clamp(168px, 27vh, 290px);
+  }
+  .tc-slot {
+    max-width: clamp(128px, 16vw, 220px);
+    min-height: clamp(64px, 10vh, 108px);
+  }
+  .tc-card-wrap {
+    --tc-w: clamp(46px, 4.5vw, 72px);
+    width: var(--tc-w);
+    height: calc(var(--tc-w) * 1.42);
+    margin-left: calc(var(--tc-w) * -0.45);
+  }
+  .tc-card-wrap:first-child { margin-left: 0; }
+  .player-hand.two-rows { min-height: clamp(148px, 24vh, 236px); gap: 5px; }
+  .card-btn {
+    --hand-card-w: clamp(54px, 5.1vw, 86px);
+    width: var(--hand-card-w);
+    height: calc(var(--hand-card-w) * 1.42);
+    flex: 0 1 var(--hand-card-w);
+    min-width: 24px;
+    margin-left: clamp(-24px, -1.6vw, -14px);
+  }
+  .card-btn:first-child { margin-left: 0; }
+  .card-btn.trump-sep { margin-left: -4px; }
+  .hand-actions .act-btn { height: 40px; min-height: 40px; padding: 0 16px; }
+}
+
 /* Mobile Portrait & Narrow Viewports (<= 959px) — 4 lightweight tabs, 0px horizontal overflow */
 @media (max-width: 959px) {
   .topbar { padding: 4px 8px 5px; gap: 4px; flex-wrap: nowrap; }
@@ -561,7 +641,8 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
   .table-felt { padding: 5px 6px 6px; border-radius: 12px; }
   .table-meta-bar { font-size: 0.64rem; gap: 3px; }
   .rule-tag, .board-tag, .trump-tag, .pts-tag, .crypto-badge, .host-ai-badge { padding: 1px 5px; }
-  .seat-name { max-width: 48px; font-size: 0.67rem; overflow: hidden; text-overflow: ellipsis; }
+  .seat-name { max-width: 68px; font-size: 0.67rem; overflow: hidden; text-overflow: ellipsis; }
+  .self-meta .seat-name, .seat-top .seat-name { max-width: none; }
   .seat-role { display: none; }
   .seat-chip { padding: 2px 5px; gap: 3px; font-size: 0.65rem; }
   .seat-backs { max-width: 58px; }
@@ -595,6 +676,8 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
     background: transparent; color: var(--muted); font-size: 0.80rem; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
+  .status-pill { min-height: 44px; min-width: 52px; padding: 4px 12px; }
+  .result-close-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
   .rules-grid { grid-template-columns: 1fr; }
   .dm-grid { grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); }
 }
@@ -719,7 +802,7 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
             <div id="seat0" class="self-meta team-ns">
               <div class="seat-chip self-chip">
                 <span class="team-dot ns" aria-hidden="true"></span>
-                <span class="seat-name" id="seat0Name">South</span>
+                <span class="seat-name" id="seat0Name">South (You)</span>
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-call" id="seat0LastCall"></span>
                 <span class="seat-count" id="seat0Count" dir="ltr">25</span>
@@ -749,6 +832,7 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
           <!-- End-of-Round Showdown Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -832,7 +916,7 @@ html[data-felt="linen"] .combo-preview.warn { color: #9c2b1e; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to inspect recommended trump bids, bury choices, safe throw checks, and expected point swings.</p>
@@ -1229,6 +1313,7 @@ const RELEASE = 'v002';
     seat1: 'West',
     seat2: 'North',
     seat3: 'East',
+    seatYouFmt: '{s} (You)',
     teamNS: 'NS Team',
     teamEW: 'EW Team',
     aiLabel: 'AI',
@@ -1449,6 +1534,7 @@ const RELEASE = 'v002';
     seat1: '西家',
     seat2: '北家',
     seat3: '東家',
+    seatYouFmt: '{s}（你）',
     teamNS: '南北隊',
     teamEW: '東西隊',
     aiLabel: '電腦',
@@ -1673,6 +1759,7 @@ const RELEASE = 'v002';
     resetAndReload: '重置设置并刷新',
     reloadOnly: '刷新页面',
     seat0: '南家', seat1: '西家', seat2: '北家', seat3: '东家',
+    seatYouFmt: '{s}（你）',
     teamNS: '南北队', teamEW: '东西队', aiLabel: '电脑', humanLabel: '真人', dealerBadge: '庄',
     phaseBid: '亮主中', phaseBury: '扣底 8 张', phaseChaoDi: '炒底中', phasePlay: '出牌中', phaseDone: '本局结算',
     yourTurn: '轮到你了', passBtn: '不亮／过', singleBid: '单亮', pairBid: '双反',
@@ -1712,6 +1799,7 @@ const RELEASE = 'v002';
     'zh-CN': ZH_CN,
     ja: makePack({
       appTitle: 'トラクター80分', modeSolo: 'AI対戦', modeLocal: 'パス＆プレイ', modeP2P: 'オンライン',
+      seat0: '南家', seat1: '西家', seat2: '北家', seat3: '東家', seatYouFmt: '{s}（あなた）',
       tabTable: '卓', tabTracker: '残札', tabRecord: '棋譜', tabEval: '評価',
       undo: '↶ 待った', forward: '↷ 進む', evalBtn: '◎ 評価', newRound: '↺ 新局', modeMenu: '☰ モード',
       play: '出す', hint: 'ヒント', sortSuit: 'マーク順', sortRank: 'ランク順', deselect: '解除',
@@ -1727,6 +1815,7 @@ const RELEASE = 'v002';
     }),
     ko: makePack({
       appTitle: '트랙터 80점', modeSolo: 'AI 대전', modeLocal: '패스 앤 플레이', modeP2P: '온라인',
+      seat0: '남', seat1: '서', seat2: '북', seat3: '동', seatYouFmt: '{s} (나)',
       tabTable: '테이블', tabTracker: '패 기록', tabRecord: '기보', tabEval: '평가',
       undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', newRound: '↺ 새 판', modeMenu: '☰ 모드',
       play: '내기', hint: '힌트', sortSuit: '무늬순', sortRank: '숫자순', deselect: '해제',
@@ -1742,6 +1831,7 @@ const RELEASE = 'v002';
     }),
     es: makePack({
       appTitle: 'Tractor 80 Puntos', modeSolo: 'Contra IA', modeLocal: 'Turnos locales', modeP2P: 'P2P en línea',
+      seat0: 'Sur', seat1: 'Oeste', seat2: 'Norte', seat3: 'Este', seatYouFmt: '{s} (Tú)',
       tabTable: 'Mesa', tabTracker: 'Conteo', tabRecord: 'Historial', tabEval: 'Evaluar',
       undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Eval', newRound: '↺ Nueva', modeMenu: '☰ Modo',
       play: 'Jugar', hint: 'Pista', sortSuit: 'Por palo', sortRank: 'Por valor', deselect: 'Limpiar',
@@ -1757,6 +1847,7 @@ const RELEASE = 'v002';
     }),
     pt: makePack({
       appTitle: 'Tractor 80 Pontos', modeSolo: 'Contra IA', modeLocal: 'No dispositivo', modeP2P: 'P2P Online',
+      seat0: 'Sul', seat1: 'Oeste', seat2: 'Norte', seat3: 'Leste', seatYouFmt: '{s} (Você)',
       tabTable: 'Mesa', tabTracker: 'Cartas', tabRecord: 'Registro', tabEval: 'Avaliar',
       undo: '↶ Desfazer', forward: '↷ Avançar', evalBtn: '◎ Aval.', newRound: '↺ Nova', modeMenu: '☰ Modo',
       play: 'Jogar', hint: 'Dica', sortSuit: 'Por naipe', sortRank: 'Por valor', deselect: 'Limpar',
@@ -1772,6 +1863,7 @@ const RELEASE = 'v002';
     }),
     fr: makePack({
       appTitle: 'Tracteur 80 Points', modeSolo: 'Solo vs IA', modeLocal: 'Même écran', modeP2P: 'P2P en ligne',
+      seat0: 'Sud', seat1: 'Ouest', seat2: 'Nord', seat3: 'Est', seatYouFmt: '{s} (Vous)',
       tabTable: 'Table', tabTracker: 'Suivi', tabRecord: 'Journal', tabEval: 'Éval',
       undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', newRound: '↺ Nouvelle', modeMenu: '☰ Mode',
       play: 'Jouer', hint: 'Indice', sortSuit: 'Par couleur', sortRank: 'Par rang', deselect: 'Effacer',
@@ -1787,6 +1879,7 @@ const RELEASE = 'v002';
     }),
     de: makePack({
       appTitle: 'Traktor 80 Punkte', modeSolo: 'Gegen KI', modeLocal: 'Ein Gerät', modeP2P: 'Online-P2P',
+      seat0: 'Süd', seat1: 'West', seat2: 'Nord', seat3: 'Ost', seatYouFmt: '{s} (Du)',
       tabTable: 'Tisch', tabTracker: 'Zähler', tabRecord: 'Verlauf', tabEval: 'Analyse',
       undo: '↶ Zurück', forward: '↷ Vor', evalBtn: '◎ Analyse', newRound: '↺ Neu', modeMenu: '☰ Modus',
       play: 'Spielen', hint: 'Tipp', sortSuit: 'Nach Farbe', sortRank: 'Nach Wert', deselect: 'Leeren',
@@ -1802,6 +1895,7 @@ const RELEASE = 'v002';
     }),
     it: makePack({
       appTitle: 'Trattore 80 Punti', modeSolo: 'Contro IA', modeLocal: 'Stesso schermo', modeP2P: 'P2P Online',
+      seat0: 'Sud', seat1: 'Ovest', seat2: 'Nord', seat3: 'Est', seatYouFmt: '{s} (Tu)',
       tabTable: 'Tavolo', tabTracker: 'Carte', tabRecord: 'Storico', tabEval: 'Valuta',
       undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Valuta', newRound: '↺ Nuova', modeMenu: '☰ Modo',
       play: 'Gioca', hint: 'Aiuto', sortSuit: 'Per seme', sortRank: 'Per valore', deselect: 'Pulisci',
@@ -1817,6 +1911,7 @@ const RELEASE = 'v002';
     }),
     ru: makePack({
       appTitle: 'Трактор 80 очков', modeSolo: 'Против ИИ', modeLocal: 'На одном уст.', modeP2P: 'Онлайн P2P',
+      seat0: 'Юг', seat1: 'Запад', seat2: 'Север', seat3: 'Восток', seatYouFmt: '{s} (Вы)',
       tabTable: 'Стол', tabTracker: 'Карты', tabRecord: 'Запись', tabEval: 'Оценка',
       undo: '↶ Отмена', forward: '↷ Вперёд', evalBtn: '◎ Оценка', newRound: '↺ Новая', modeMenu: '☰ Режим',
       play: 'Ход', hint: 'Совет', sortSuit: 'По масти', sortRank: 'По рангу', deselect: 'Сброс',
@@ -1832,6 +1927,7 @@ const RELEASE = 'v002';
     }),
     tr: makePack({
       appTitle: 'Traktör 80 Puan', modeSolo: 'Yapay Zeka', modeLocal: 'Aynı Cihaz', modeP2P: 'Çevrimiçi P2P',
+      seat0: 'Güney', seat1: 'Batı', seat2: 'Kuzey', seat3: 'Doğu', seatYouFmt: '{s} (Sen)',
       tabTable: 'Masa', tabTracker: 'Takip', tabRecord: 'Kayıt', tabEval: 'Analiz',
       undo: '↶ Geri Al', forward: '↷ İleri', evalBtn: '◎ Analiz', newRound: '↺ Yeni', modeMenu: '☰ Mod',
       play: 'Oyna', hint: 'İpucu', sortSuit: 'Renk', sortRank: 'Değer', deselect: 'Temizle',
@@ -1847,6 +1943,7 @@ const RELEASE = 'v002';
     }),
     ar: makePack({
       appTitle: 'تراكتور 80 نقطة', modeSolo: 'ضد الذكاء', modeLocal: 'نفس الجهاز', modeP2P: 'P2P مباشر',
+      seat0: 'الجنوب', seat1: 'الغرب', seat2: 'الشمال', seat3: 'الشرق', seatYouFmt: '{s} (أنت)',
       tabTable: 'الطاولة', tabTracker: 'الأوراق', tabRecord: 'السجل', tabEval: 'تقييم',
       undo: '↶ تراجع', forward: '↷ تقدم', evalBtn: '◎ تقييم', newRound: '↺ جديد', modeMenu: '☰ الوضع',
       play: 'العب', hint: 'تلميح', sortSuit: 'حسب النوع', sortRank: 'حسب الرتبة', deselect: 'مسح',
@@ -1862,6 +1959,7 @@ const RELEASE = 'v002';
     }),
     hi: makePack({
       appTitle: 'ट्रैक्टर 80 अंक', modeSolo: 'AI के विरुद्ध', modeLocal: 'एक डिवाइस', modeP2P: 'ऑनलाइन P2P',
+      seat0: 'दक्षिण', seat1: 'पश्चिम', seat2: 'उत्तर', seat3: 'पूर्व', seatYouFmt: '{s} (आप)',
       tabTable: 'टेबल', tabTracker: 'कार्ड', tabRecord: 'रिकॉर्ड', tabEval: 'मूल्यांकन',
       undo: '↶ पूर्ववत', forward: '↷ आगे', evalBtn: '◎ मूल्यांकन', newRound: '↺ नया', modeMenu: '☰ मोड',
       play: 'खेलें', hint: 'संकेत', sortSuit: 'रंग अनुसार', sortRank: 'क्रम अनुसार', deselect: 'साफ़ करें',
@@ -1877,6 +1975,7 @@ const RELEASE = 'v002';
     }),
     bn: makePack({
       appTitle: 'ট্র্যাক্টর ৮০ পয়েন্ট', modeSolo: 'AI বনাম', modeLocal: 'একই ডিভাইস', modeP2P: 'অনলাইন P2P',
+      seat0: 'দক্ষিণ', seat1: 'পশ্চিম', seat2: 'উত্তর', seat3: 'পূর্ব', seatYouFmt: '{s} (আপনি)',
       tabTable: 'টেবিল', tabTracker: 'কার্ড', tabRecord: 'রেকর্ড', tabEval: 'মূল্যায়ন',
       undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে', evalBtn: '◎ মূল্যায়ন', newRound: '↺ নতুন', modeMenu: '☰ মোড',
       play: 'খেলুন', hint: 'ইঙ্গিত', sortSuit: 'সুট অনুযায়ী', sortRank: 'মান অনুযায়ী', deselect: 'মুছুন',
@@ -1892,6 +1991,7 @@ const RELEASE = 'v002';
     }),
     id: makePack({
       appTitle: 'Traktor 80 Poin', modeSolo: 'Lawan AI', modeLocal: 'Satu Perangkat', modeP2P: 'P2P Daring',
+      seat0: 'Selatan', seat1: 'Barat', seat2: 'Utara', seat3: 'Timur', seatYouFmt: '{s} (Anda)',
       tabTable: 'Meja', tabTracker: 'Kartu', tabRecord: 'Catatan', tabEval: 'Evaluasi',
       undo: '↶ Urungkan', forward: '↷ Maju', evalBtn: '◎ Eval', newRound: '↺ Baru', modeMenu: '☰ Mode',
       play: 'Main', hint: 'Petunjuk', sortSuit: 'Urut Bunga', sortRank: 'Urut Angka', deselect: 'Batal',
@@ -1907,6 +2007,7 @@ const RELEASE = 'v002';
     }),
     vi: makePack({
       appTitle: 'Máy kéo 80 điểm', modeSolo: 'Đấu AI', modeLocal: 'Chung máy', modeP2P: 'P2P Online',
+      seat0: 'Nam', seat1: 'Tây', seat2: 'Bắc', seat3: 'Đông', seatYouFmt: '{s} (Bạn)',
       tabTable: 'Bàn', tabTracker: 'Đếm bài', tabRecord: 'Ghi chép', tabEval: 'Đánh giá',
       undo: '↶ Hoàn tác', forward: '↷ Đi tiếp', evalBtn: '◎ Đánh giá', newRound: '↺ Ván mới', modeMenu: '☰ Chế độ',
       play: 'Đánh', hint: 'Gợi ý', sortSuit: 'Theo chất', sortRank: 'Theo số', deselect: 'Bỏ chọn',
@@ -1922,6 +2023,7 @@ const RELEASE = 'v002';
     }),
     th: makePack({
       appTitle: 'แทรกเตอร์ 80 แต้ม', modeSolo: 'แข่งกับ AI', modeLocal: 'เล่นผลัดเครื่อง', modeP2P: 'ออนไลน์ P2P',
+      seat0: 'ใต้', seat1: 'ตะวันตก', seat2: 'เหนือ', seat3: 'ตะวันออก', seatYouFmt: '{s} (คุณ)',
       tabTable: 'โต๊ะ', tabTracker: 'นับไพ่', tabRecord: 'บันทึก', tabEval: 'วิเคราะห์',
       undo: '↶ ย้อนกลับ', forward: '↷ ถัดไป', evalBtn: '◎ วิเคราะห์', newRound: '↺ เริ่มใหม่', modeMenu: '☰ โหมด',
       play: 'ลงไพ่', hint: 'คำใบ้', sortSuit: 'ตามดอก', sortRank: 'ตามแต้ม', deselect: 'ล้าง',
@@ -6360,8 +6462,22 @@ const RELEASE = 'v002';
     return out;
   }
 
-  function seatLabel(seat) {
+  function myIdentitySeat() {
+    if (playMode === 'p2p') return p2pRole === 'player' ? p2pSeat : -1;
+    if (playMode === 'solo') return 0;
+    if (countHumanSeats() === 1) return seatTypes.indexOf('human');
+    if (game && !needCurtainNow() && isHumanSeat(game.turnSeat)) return game.turnSeat;
+    return -1;
+  }
+
+  function seatLabelBase(seat) {
     return t()['seat' + seat] || ('P' + seat);
+  }
+
+  function seatLabel(seat) {
+    const base = seatLabelBase(seat);
+    if (seat === myIdentitySeat()) return fmt(t().seatYouFmt || '{s} (You)', { s: base });
+    return base;
   }
 
   function strainSymbol(suit) {
@@ -6543,7 +6659,7 @@ const RELEASE = 'v002';
     if (!curtain) return;
     if (needCurtainNow()) {
       passCurtainSeat = game.turnSeat;
-      $('curtainTitle').textContent = fmt(t().passCurtainTitle, { p: seatLabel(passCurtainSeat) });
+      $('curtainTitle').textContent = fmt(t().passCurtainTitle, { p: seatLabelBase(passCurtainSeat) });
       $('curtainDesc').textContent = t().passCurtainDesc;
       curtain.hidden = false;
     } else {
@@ -6728,7 +6844,7 @@ const RELEASE = 'v002';
     }
     // Pass & Play human-to-human consent dialog
     pendingUndoReq = { requester: game.turnSeat };
-    $('undoReqDesc').textContent = fmt(t().undoReqDesc, { p: seatLabel(game.turnSeat) });
+    $('undoReqDesc').textContent = fmt(t().undoReqDesc, { p: seatLabelBase(game.turnSeat) });
     $('undoReqDialog').showModal();
   }
 
@@ -7072,7 +7188,7 @@ const RELEASE = 'v002';
     } else if (game.phase === 'chaodi') {
       banner.textContent = w.phaseChaoDi + ' · ' + seatLabel(game.turnSeat);
     } else {
-      banner.textContent = isHumanSeat(game.turnSeat) ? w.yourTurn : seatLabel(game.turnSeat);
+      banner.textContent = isHumanSeat(game.turnSeat) ? (seatLabel(game.turnSeat) + ' · ' + w.yourTurn) : seatLabel(game.turnSeat);
     }
 
     let displayPlays = game.currentTrick;
@@ -7310,6 +7426,7 @@ const RELEASE = 'v002';
     if ($('evalStatusTag')) {
       $('evalStatusTag').textContent = persist.evalOn ? t().evalOn : t().evalOff;
       $('evalStatusTag').classList.toggle('on', persist.evalOn);
+      $('evalStatusTag').setAttribute('aria-pressed', persist.evalOn ? 'true' : 'false');
     }
     if (!game) return;
     const actBtn = $('actionBtn');
@@ -7346,11 +7463,14 @@ const RELEASE = 'v002';
     const bucket = activeScoreBucket();
     const nsLv = C.levelLabelOf(bucket.levels[0]);
     const ewLv = C.levelLabelOf(bucket.levels[1]);
+    const mySeat = myIdentitySeat();
+    const nsTag = mySeat >= 0 && mySeat % 2 === 0 ? '<span class="sb-you-tag">' + seatLabel(mySeat) + '</span>' : '';
+    const ewTag = mySeat >= 0 && mySeat % 2 === 1 ? '<span class="sb-you-tag">' + seatLabel(mySeat) + '</span>' : '';
     grid.innerHTML =
-      '<div class="sb-team"><div class="sb-team-head"><i class="team-dot ns"></i>' + w.teamNS + '</div>' +
+      '<div class="sb-team"><div class="sb-team-head"><i class="team-dot ns"></i><span>' + w.teamNS + '</span>' + nsTag + '</div>' +
       '<div class="sb-team-score">' + w.levelLabel + ' ' + nsLv + '</div>' +
       '<div class="sb-team-sub">' + w.winsLabel + ': ' + bucket.nsWins + ' · ' + w.roundLabel + ' ' + bucket.rounds + '</div></div>' +
-      '<div class="sb-team"><div class="sb-team-head"><i class="team-dot ew"></i>' + w.teamEW + '</div>' +
+      '<div class="sb-team"><div class="sb-team-head"><i class="team-dot ew"></i><span>' + w.teamEW + '</span>' + ewTag + '</div>' +
       '<div class="sb-team-score">' + w.levelLabel + ' ' + ewLv + '</div>' +
       '<div class="sb-team-sub">' + w.winsLabel + ': ' + bucket.ewWins + ' · ' + w.roundLabel + ' ' + bucket.rounds + '</div></div>';
     $('scoreScopeNote').textContent = playMode === 'solo' ? w.modeSolo : w.modeLocal + ' / ' + w.modeP2P;
@@ -7521,8 +7641,11 @@ const RELEASE = 'v002';
       turnover_up: w.outcomeTurnoverUp,
       champion: w.outcomeChampion
     };
+    const mySeat = myIdentitySeat();
+    const myTeam = mySeat >= 0 ? mySeat % 2 : -1;
+    const teamLabel = team => (team === 0 ? w.teamNS : w.teamEW) + (myTeam === team ? ' · ' + seatLabel(mySeat) : '');
     $('resultHeadline').textContent = outcomeMap[r.outcomeTag] || w.roundComplete;
-    $('resultSub').textContent = (r.winnerTeam === 0 ? w.teamNS : w.teamEW) + ' · ' +
+    $('resultSub').textContent = teamLabel(r.winnerTeam) + ' · ' +
       w.levelLabel + ' ' + C.levelLabelOf(r.prevLevels[0]) + '/' + C.levelLabelOf(r.prevLevels[1]) +
       ' → ' + C.levelLabelOf(r.nextLevels[0]) + '/' + C.levelLabelOf(r.nextLevels[1]);
 
@@ -7542,8 +7665,8 @@ const RELEASE = 'v002';
       game.bottom.map(u => '<span class="mini-bot-card">' + PC.renderCardSVG(u, { fourColor: persist.fourColor, isPoint: C.pointsOf(u) > 0, compact: true }) + '</span>').join('');
 
     $('resultScores').innerHTML =
-      '<div class="rs-box"><span>' + w.teamNS + '</span><strong>' + w.levelLabel + ' ' + C.levelLabelOf(r.nextLevels[0]) + '</strong></div>' +
-      '<div class="rs-box"><span>' + w.teamEW + '</span><strong>' + w.levelLabel + ' ' + C.levelLabelOf(r.nextLevels[1]) + '</strong></div>';
+      '<div class="rs-box"><span>' + teamLabel(0) + '</span><strong>' + w.levelLabel + ' ' + C.levelLabelOf(r.nextLevels[0]) + '</strong></div>' +
+      '<div class="rs-box"><span>' + teamLabel(1) + '</span><strong>' + w.levelLabel + ' ' + C.levelLabelOf(r.nextLevels[1]) + '</strong></div>';
 
     ov.hidden = false;
   }
@@ -7658,7 +7781,7 @@ const RELEASE = 'v002';
       const row = document.createElement('div');
       row.className = 'seat-cfg-row';
       const lbl = document.createElement('span');
-      lbl.textContent = seatLabel(s);
+      lbl.textContent = seatLabelBase(s);
       const sel = document.createElement('select');
       sel.className = 'ctrl-select';
       sel.dataset.seat = String(s);
@@ -7810,7 +7933,7 @@ const RELEASE = 'v002';
         } else if (msg.type === 'undo_request') {
           if (!Number.isInteger(senderSeat)) return;
           pendingUndoReq = { requester: senderSeat, remote: true, peerId: fromPeer };
-          $('undoReqDesc').textContent = fmt(t().undoReqDesc, { p: seatLabel(senderSeat) });
+          $('undoReqDesc').textContent = fmt(t().undoReqDesc, { p: seatLabelBase(senderSeat) });
           $('undoReqDialog').showModal();
         }
       }
@@ -7975,9 +8098,14 @@ const RELEASE = 'v002';
     $('mqUndoBtn').onclick = requestUndo;
     $('redoBtn').onclick = performForward;
     $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('mqEvalBtn').onclick = toggleEval;
     $('newRoundBtn').onclick = requestNewRound;
     $('mqNewBtn').onclick = requestNewRound;
+    $('resultCloseBtn').onclick = () => {
+      reviewMode = true;
+      renderAll();
+    };
     $('resultNextBtn').onclick = () => {
       if (playMode === 'p2p' && !p2pIsHost) return;
       startNewRound();
@@ -8204,6 +8332,10 @@ const RELEASE = 'v002';
       } else if (ev.key === 's' || ev.key === 'S') {
         ev.preventDefault();
         $('sortBtn').click();
+      } else if (ev.key === 'Escape' && $('roundResult') && !$('roundResult').hidden) {
+        ev.preventDefault();
+        reviewMode = true;
+        renderAll();
       } else if (ev.key === 'Escape' && selectedUids.size > 0) {
         ev.preventDefault();
         $('clearSelBtn').click();
