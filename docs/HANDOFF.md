@@ -88,3 +88,16 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/tractor/version.js')
   4. **線上 P2P 完整接通**：`app.js` 補齊每座位 `private_hand` 私密手牌分發、`actionLog`/`exposedVoids`/`seatTypes` 同步、`bidOptionsRow` 非房主叫主轉發，以及 `?room=XXXX` 自動開啟連線視窗；觀戰者維持零手牌外洩。
   5. **介面減法、防誤觸與手機 ≥44px 熱區**：移除重複的 `#buryConfirmBtn`（由單一 `#actionBtn` 承擔扣底）與 `#modeDialog` 重複外觀區塊、修正 `#modeDialog` 取消回滾、無 AI 時隱藏 `#levelSelect`、將「題庫」提升至主工具列與模式視窗、為歸零與局中新開加上兩段確認、去工程師腔文案、統一花色記號（`♠A/★JB/♛JR`）、補齊鍵盤快捷鍵（`Enter`/`H`/`S`/`Esc`），並將手機操作列與底分頁放大至 `44px`。
 - **驗證結果**：`version.js` 升版至 `v002`、`offline.html` 已重建；`verify.mjs` 17/17 PASS、`test-properties.mjs` PASS（含 #10 摳底 ×4 結算）、`test-crypto-p2p.mjs` PASS、`test-e2e-edge.mjs` PASS（含 P2P 25 張互異手牌同步、`?room=` 自動開窗、手機 44px 與 #10 結算）、`stability-lint` 0 error / 0 warn、`stability-smoke` 5/5 PASS。
+
+## 七點式靜態審查與 1,000 局無頭壓測（2026-12-26）
+- **修復項目（10 項最小局部 Diff，未改版號）**：
+  1. `tractor-core.js`：`exposedVoids` 改純 JSON 陣列（修正 `Set` 序列化為 `{}` 不對稱）；新增 `seq`/`controllerEpoch`/`processedReqIds`/`isRoundActive`、`applyAction()`（冪等 `reqId`／舊 `seq`／過期 `controllerEpoch` 檢查置於終局判斷前）與 `serializeState`/`deserializeState`（含 `try/catch`）；`buildVisibleState`（別名 `sanitizeStateForPlayer`）防護觀戰者 `viewerSeat`（`-1`）並僅曝露布林 `cryptoVerified`。
+  2. `p2p-net.js`：`filterForSpectator` 獨立阻擋 `mp_card_key`（非 `public`）與 `action_bury`，剝除 `state_sync` 潛在側通道欄位；`close()` 清理 `_timers`、`heartbeatTimer` 與 `seenMsgIds`。
+  3. `app.js`：修正 `requestUndo()` 原被 `!allHumans` 遮蔽使 `p2p` 分支成死碼、`performUndoImmediate`/`performForward` 維持遞增 `seq`/`controllerEpoch`、`scheduleAiIfNeeded()` 回呼二次核對狀態快照防幽靈回合；`setupP2PHost` 重置 `seatTypes`、從 `[1,2,3]` 動態分配空席並嚴格以 `fromPeer` 驗權（`onPeerLeave` 清計時器並遞增 `controllerEpoch`）；客端動作改 `sendTo(hostPeerId)` 附 `reqId`/`seq`、禁客端本地開新局、`applyRemoteStateSync` 驗 `(roundNo, seq)` 亂序與清空跨局底牌／舊手牌並改讀 `bottomCount ?? bottom.length`；補集中式 `cleanupP2P()` 綁定 `pagehide` 並於離房／切模式／載題／匯入重設 `p2pRole`/`p2pSeat`/`p2pIsHost`；新增 `hasUnmaskedViewerHand()` 擋掉 `-1` 假牌送入 AI 評估與提示。
+- **驗證結果**：
+  - `node tools/offline.mjs`：已重建 `offline.html`。
+  - `node tools/state-test.mjs`：`PASS: [tractor] 1000 games, 0 errors`（涵蓋 10% 重複 `reqId`、10% 舊 `seq`、5% `controllerEpoch` 切換、每 5 步 JSON 往返與資訊隔離、108 張與 200 分守恆、4 種規則變體與 A 級奪冠終局、每 100 局記憶體穩定、觀戰 `-1` 與終局重複 `reqId` 斷言）。
+  - `node --test tools/verify.mjs`：17/17 PASS。
+  - `stability-lint tractor`：0 error(s), 0 warn(s)。
+  - 回歸測試：`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（含雙分頁 P2P 互異手牌同步）全數 PASS。
+- `[KNOWN_BUGS_CANDIDATE]` [P2P 悔棋分支被 `!allHumans` 遮蔽與客端暗牌廣播] 單機/同機共用 `if (!allHumans) undoLocally()` 會讓 `if (playMode === 'p2p')` 成為死碼導致客端誤退本地狀態，且客端 `action_bury` 等暗牌動作若誤用 `broadcast` 會洩漏給觀戰端 -> P2P 分支必優先於本地 `!allHumans` 判斷，客端私密動作一律 `sendTo(hostPeerId)` 並於 `filterForSpectator` 明確攔截。

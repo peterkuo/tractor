@@ -831,10 +831,37 @@
     return { seat: p.seat, uids: p.uids.slice() };
   }
 
+  function addExposedVoid(state, seat, suit) {
+    if (!state.exposedVoids || !Number.isInteger(seat) || seat < 0 || seat >= 4) return;
+    const cur = state.exposedVoids[seat];
+    if (cur instanceof Set) {
+      cur.add(suit);
+      return;
+    }
+    if (!cur.includes(suit)) {
+      cur.push(suit);
+      cur.sort((a, b) => a - b);
+    }
+  }
+
+  function recordReqId(state, reqId) {
+    if (typeof reqId !== 'string' || !reqId) return;
+    if (!Array.isArray(state.processedReqIds)) state.processedReqIds = [];
+    if (state.processedReqIds.includes(reqId)) return;
+    state.processedReqIds.push(reqId);
+    if (state.processedReqIds.length > 200) {
+      state.processedReqIds.splice(0, state.processedReqIds.length - 200);
+    }
+  }
+
   function cloneState(st) {
     return {
       rules: normalizeRules(st.rules),
       phase: st.phase, // 'bid' | 'bury' | 'chaodi' | 'play' | 'done'
+      isRoundActive: st.phase !== 'done',
+      seq: st.seq | 0,
+      controllerEpoch: st.controllerEpoch | 0,
+      processedReqIds: Array.isArray(st.processedReqIds) ? st.processedReqIds.slice() : [],
       roundNo: st.roundNo,
       isFirstRound: Boolean(st.isFirstRound),
       dealer: st.dealer,
@@ -873,10 +900,10 @@
         plays: t.plays.map(clonePlayEntry)
       })),
       exposedVoids: [
-        new Set(st.exposedVoids[0]),
-        new Set(st.exposedVoids[1]),
-        new Set(st.exposedVoids[2]),
-        new Set(st.exposedVoids[3])
+        Array.from(st.exposedVoids[0]).sort((a, b) => a - b),
+        Array.from(st.exposedVoids[1]).sort((a, b) => a - b),
+        Array.from(st.exposedVoids[2]).sort((a, b) => a - b),
+        Array.from(st.exposedVoids[3]).sort((a, b) => a - b)
       ],
       defenderPoints: st.defenderPoints,
       penaltyToDef: st.penaltyToDef,
@@ -915,6 +942,10 @@
     return {
       rules,
       phase: 'bid',
+      isRoundActive: true,
+      seq: 0,
+      controllerEpoch: 0,
+      processedReqIds: [],
       roundNo: o.roundNo || 1,
       isFirstRound,
       dealer,
@@ -940,7 +971,7 @@
       leadSeat: dealer,
       leadPattern: null,
       tricks: [],
-      exposedVoids: [new Set(), new Set(), new Set(), new Set()],
+      exposedVoids: [[], [], [], []],
       defenderPoints: 0,
       penaltyToDef: 0,
       actionLog: [],
@@ -999,6 +1030,7 @@
     };
     state.bidHistory.push(record);
     state.actionLog.push({ kind: state.phase, seat, suit: match.suit, strength: match.strength, uids: match.uids.slice() });
+    state.seq = (state.seq | 0) + 1;
 
     if (state.phase === 'bid') {
       if (match.strength > 0) {
@@ -1075,6 +1107,7 @@
     state.hands[seat] = state.hands[seat].filter(u => !uniq.has(u));
     state.bottom = uids.slice();
     state.actionLog.push({ kind: 'bury', seat, count: BOTTOM_SIZE, buryUids: uids.slice() });
+    state.seq = (state.seq | 0) + 1;
     // Store initial buried count; bottom stays hidden until showdown!
     if (state.rules.allowChaoDi && state.currentBid && state.currentBid.strength < 4) {
       state.chaoStep = 0;
@@ -1140,7 +1173,7 @@
       const leadSuit = state.leadPattern.suit;
       const playedInLead = playUids.filter(u => effectiveSuit(u, state.trumpSuit, state.levelFace) === leadSuit).length;
       if (playedInLead < playUids.length) {
-        state.exposedVoids[seat].add(leadSuit);
+        addExposedVoid(state, seat, leadSuit);
       }
     }
 
@@ -1153,6 +1186,7 @@
       penaltyApplied: penaltyApplied || undefined,
       failedBy: throwFailed ? failedBy : undefined
     });
+    state.seq = (state.seq | 0) + 1;
 
     if (state.currentTrick.length === 4) {
       const winner = resolveTrick(state.currentTrick, state.leadPattern, state.trumpSuit, state.levelFace);
@@ -1178,6 +1212,7 @@
       if (state.hands[0].length === 0 && state.hands[1].length === 0 &&
           state.hands[2].length === 0 && state.hands[3].length === 0) {
         state.phase = 'done';
+        state.isRoundActive = false;
         state.bottomRevealed = true;
         state.result = scoreRound(state);
       }
@@ -1188,10 +1223,144 @@
     return { ok: true, trickComplete: false, playUids, throwFailed, penaltyApplied, failedBy };
   }
 
+  // Unified idempotent / seq-guarded / epoch-guarded action entrypoint.
+  // Checks reqId, seq, and controllerEpoch BEFORE phase === 'done' (KNOWN_BUGS #2, #9, #15).
+  function applyAction(state, action) {
+    if (!state || !action || typeof action !== 'object') return state;
+    if (typeof action.reqId === 'string' && action.reqId &&
+        Array.isArray(state.processedReqIds) && state.processedReqIds.includes(action.reqId)) {
+      return state;
+    }
+    if (typeof action.seq === 'number' && Number.isFinite(action.seq) && action.seq < (state.seq | 0)) {
+      return state;
+    }
+    if (typeof action.controllerEpoch === 'number' && Number.isFinite(action.controllerEpoch) &&
+        action.controllerEpoch < (state.controllerEpoch | 0)) {
+      return state;
+    }
+    if (action.type === 'reconnect_takeover') {
+      state.controllerEpoch = (state.controllerEpoch | 0) + 1;
+      state.seq = (state.seq | 0) + 1;
+      recordReqId(state, action.reqId);
+      return state;
+    }
+    if (state.phase === 'done') return state;
+    if (!Number.isInteger(action.seat) || action.seat < 0 || action.seat >= 4) {
+      throw new Error('Invalid seat index');
+    }
+    if (action.type === 'bid' || action.type === 'chaodi') {
+      applyBid(state, action.seat, action.bid || { strength: action.strength, suit: action.suit });
+    } else if (action.type === 'bury') {
+      applyBury(state, action.seat, action.uids);
+    } else if (action.type === 'play') {
+      applyPlay(state, action.seat, action.uids);
+    } else {
+      throw new Error('Unknown action type: ' + String(action.type));
+    }
+    recordReqId(state, action.reqId);
+    return state;
+  }
+
+  function serializeState(state) {
+    return JSON.stringify({
+      rules: normalizeRules(state.rules),
+      phase: state.phase,
+      isRoundActive: state.phase !== 'done',
+      seq: state.seq | 0,
+      controllerEpoch: state.controllerEpoch | 0,
+      processedReqIds: Array.isArray(state.processedReqIds) ? state.processedReqIds.slice() : [],
+      roundNo: state.roundNo,
+      isFirstRound: Boolean(state.isFirstRound),
+      dealer: state.dealer,
+      firstBidder: state.firstBidder,
+      initialLevels: [state.initialLevels[0], state.initialLevels[1]],
+      levelIdx: state.levelIdx,
+      levelFace: state.levelFace,
+      trumpSuit: state.trumpSuit,
+      hands: state.hands.map(h => h.slice()),
+      initialHands: state.initialHands.map(h => h.slice()),
+      bottom: state.bottom.slice(),
+      initialBottom: state.initialBottom.slice(),
+      turnSeat: state.turnSeat,
+      bidTurnCount: state.bidTurnCount,
+      currentBid: state.currentBid,
+      bidHistory: state.bidHistory,
+      chaoUsed: state.chaoUsed ? state.chaoUsed.slice() : [false, false, false, false],
+      chaoStep: state.chaoStep || 0,
+      bottomPickedUp: Boolean(state.bottomPickedUp),
+      bottomRevealed: Boolean(state.bottomRevealed),
+      flippedBottomCard: state.flippedBottomCard !== undefined ? state.flippedBottomCard : -1,
+      currentTrick: state.currentTrick,
+      leadSeat: state.leadSeat,
+      leadPattern: state.leadPattern,
+      tricks: state.tricks,
+      exposedVoids: state.exposedVoids.map(s => Array.from(s).sort((a, b) => a - b)),
+      defenderPoints: state.defenderPoints,
+      penaltyToDef: state.penaltyToDef,
+      actionLog: state.actionLog,
+      result: state.result,
+      isPuzzle: Boolean(state.isPuzzle),
+      puzzleId: state.puzzleId || null,
+      cryptoProof: state.cryptoProof || null
+    });
+  }
+
+  function deserializeState(raw) {
+    let st = raw;
+    if (typeof raw === 'string') {
+      try { st = JSON.parse(raw); } catch { throw new Error('Invalid state JSON'); }
+    }
+    if (!st || typeof st !== 'object') throw new Error('Invalid state payload');
+    return {
+      rules: normalizeRules(st.rules),
+      phase: st.phase,
+      isRoundActive: st.phase !== 'done',
+      seq: st.seq | 0,
+      controllerEpoch: st.controllerEpoch | 0,
+      processedReqIds: Array.isArray(st.processedReqIds) ? st.processedReqIds.slice() : [],
+      roundNo: st.roundNo,
+      isFirstRound: Boolean(st.isFirstRound),
+      dealer: st.dealer,
+      firstBidder: st.firstBidder,
+      initialLevels: [st.initialLevels[0], st.initialLevels[1]],
+      levelIdx: st.levelIdx,
+      levelFace: st.levelFace,
+      trumpSuit: st.trumpSuit,
+      hands: st.hands.map(h => h.slice()),
+      initialHands: st.initialHands.map(h => h.slice()),
+      bottom: st.bottom.slice(),
+      initialBottom: st.initialBottom.slice(),
+      turnSeat: st.turnSeat,
+      bidTurnCount: st.bidTurnCount,
+      currentBid: st.currentBid || null,
+      bidHistory: Array.isArray(st.bidHistory) ? st.bidHistory.slice() : [],
+      chaoUsed: Array.isArray(st.chaoUsed) ? st.chaoUsed.slice() : [false, false, false, false],
+      chaoStep: st.chaoStep || 0,
+      bottomPickedUp: Boolean(st.bottomPickedUp),
+      bottomRevealed: Boolean(st.bottomRevealed),
+      flippedBottomCard: st.flippedBottomCard !== undefined ? st.flippedBottomCard : -1,
+      currentTrick: Array.isArray(st.currentTrick) ? st.currentTrick.map(clonePlayEntry) : [],
+      leadSeat: st.leadSeat,
+      leadPattern: st.leadPattern || null,
+      tricks: Array.isArray(st.tricks) ? st.tricks.slice() : [],
+      exposedVoids: Array.isArray(st.exposedVoids)
+        ? st.exposedVoids.map(s => Array.isArray(s) ? s.slice().sort((a, b) => a - b) : [])
+        : [[], [], [], []],
+      defenderPoints: st.defenderPoints,
+      penaltyToDef: st.penaltyToDef,
+      actionLog: Array.isArray(st.actionLog) ? st.actionLog.slice() : [],
+      result: st.result || null,
+      isPuzzle: Boolean(st.isPuzzle),
+      puzzleId: st.puzzleId || null,
+      cryptoProof: st.cryptoProof || null
+    };
+  }
+
   // Strictly filtered visible state for AI & Evaluation — NEVER leaks other hands or unrevealed bottom!
   function buildVisibleState(state, viewerSeat) {
+    const validViewer = Number.isInteger(viewerSeat) && viewerSeat >= 0 && viewerSeat < 4;
     const revealBottom = state.phase === 'done' || state.bottomRevealed ||
-      (state.phase === 'bury' && viewerSeat === state.dealer);
+      (state.phase === 'bury' && validViewer && viewerSeat === state.dealer);
     const playedUids = [];
     for (const t of state.tricks) {
       for (const p of t.plays) {
@@ -1204,20 +1373,23 @@
     return {
       rules: normalizeRules(state.rules),
       phase: state.phase,
+      isRoundActive: state.phase !== 'done',
+      seq: state.seq | 0,
+      controllerEpoch: state.controllerEpoch | 0,
       roundNo: state.roundNo,
       isFirstRound: state.isFirstRound,
       dealer: state.dealer,
-      viewerSeat,
+      viewerSeat: validViewer ? viewerSeat : -1,
       turnSeat: state.turnSeat,
       initialLevels: [state.initialLevels[0], state.initialLevels[1]],
       levelIdx: state.levelIdx,
       levelFace: state.levelFace,
       trumpSuit: state.trumpSuit,
-      myHand: state.hands[viewerSeat].slice(),
+      myHand: validViewer ? state.hands[viewerSeat].slice() : [],
       handCounts: state.hands.map(h => h.length),
       currentBid: state.currentBid ? Object.assign({}, state.currentBid, { uids: state.currentBid.uids.slice() }) : null,
       bidHistory: state.bidHistory.map(b => ({ seat: b.seat, strength: b.strength, suit: b.suit, label: b.label, phase: b.phase })),
-      legalBids: (state.phase === 'bid' || state.phase === 'chaodi') && state.turnSeat === viewerSeat
+      legalBids: validViewer && (state.phase === 'bid' || state.phase === 'chaodi') && state.turnSeat === viewerSeat
         ? getLegalBids(state.hands[viewerSeat], state) : [],
       bottomCount: state.bottom.length,
       bottom: revealBottom ? state.bottom.slice() : null,
@@ -1234,7 +1406,8 @@
       exposedVoids: state.exposedVoids.map(s => Array.from(s)),
       defenderPoints: state.defenderPoints,
       penaltyToDef: state.penaltyToDef,
-      chaoUsed: state.chaoUsed ? state.chaoUsed.slice() : [false, false, false, false]
+      chaoUsed: state.chaoUsed ? state.chaoUsed.slice() : [false, false, false, false],
+      cryptoVerified: Boolean(state.cryptoProof && state.cryptoProof.verified)
     };
   }
 
@@ -1768,7 +1941,13 @@
     applyBid,
     applyBury,
     applyPlay,
+    applyAction,
+    addExposedVoid,
+    recordReqId,
+    serializeState,
+    deserializeState,
     buildVisibleState,
+    sanitizeStateForPlayer: buildVisibleState,
     computeCardTracker,
     serializeRecord,
     parseRecord,

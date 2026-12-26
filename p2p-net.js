@@ -36,20 +36,36 @@
 
   function filterForSpectator(msg) {
     if (!msg || typeof msg !== 'object') return null;
+    // Standalone secret filter (never depends solely on optional root.MentalPoker)
+    if (msg.type === 'mp_card_key' && msg.scope !== 'public') return null;
     if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
     if (msg.type === 'private_hand' || msg.type === 'mp_hand_private' ||
-        msg.type === 'mp_key_handover' || msg.type === 'bottom_key_bundle') {
+        msg.type === 'mp_key_handover' || msg.type === 'bottom_key_bundle' ||
+        msg.type === 'action_bury') {
       return null;
     }
     if (msg.type === 'state_sync' && msg.state) {
       const revealBottom = Boolean(msg.state.bottomRevealed);
-      const cloned = Object.assign({}, msg, {
-        state: Object.assign({}, msg.state, {
-          hands: null,
-          bottom: revealBottom ? (Array.isArray(msg.state.bottom) ? msg.state.bottom.slice() : []) : null
-        })
+      const safeLog = Array.isArray(msg.state.actionLog)
+        ? msg.state.actionLog.map(a => a && a.kind === 'bury'
+          ? { kind: 'bury', seat: a.seat, count: a.count || 8 }
+          : a)
+        : msg.state.actionLog;
+      const safeState = Object.assign({}, msg.state, {
+        hands: null,
+        initialHands: null,
+        initialBottom: null,
+        undoStack: null,
+        redoStack: null,
+        seed: null,
+        processedReqIds: null,
+        actionLog: safeLog,
+        bottom: revealBottom ? (Array.isArray(msg.state.bottom) ? msg.state.bottom.slice() : []) : null
       });
-      return cloned;
+      if (safeState.cryptoProof && (safeState.cryptoProof.participants || safeState.cryptoProof.cardKeys)) {
+        safeState.cryptoProof = { verified: Boolean(safeState.cryptoProof.verified), deckSize: safeState.cryptoProof.deckSize || 108 };
+      }
+      return Object.assign({}, msg, { state: safeState });
     }
     return msg;
   }
@@ -73,6 +89,7 @@
       this.bc = null;
       this.ws = null;
       this.heartbeatTimer = null;
+      this._timers = new Set();
       this.closed = false;
       this.seq = 0;
     }
@@ -269,7 +286,11 @@
             if (entry.role === 'spectator') {
               if (this.spectatorIds.size >= MAX_SPECTATORS) {
                 entry.send({ type: '_rejected', reason: 'spectator_full' });
-                setTimeout(() => pc.close(), 120);
+                const tid = setTimeout(() => {
+                  this._timers.delete(tid);
+                  if (!this.closed) { try { pc.close(); } catch { /* ignore */ } }
+                }, 120);
+                this._timers.add(tid);
                 return;
               }
               this.spectatorIds.add(remoteId);
@@ -353,12 +374,15 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
+      for (const tid of this._timers) clearTimeout(tid);
+      this._timers.clear();
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
       this.conns.clear();
       this.spectatorIds.clear();
+      this.seenMsgIds.clear();
       if (this.bc) { try { this.bc.close(); } catch { /* ignore */ } this.bc = null; }
       if (this.ws) { try { this.ws.close(); } catch { /* ignore */ } this.ws = null; }
     }
