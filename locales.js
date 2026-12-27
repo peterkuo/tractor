@@ -94,6 +94,16 @@
     ruleNT: 'No-Trump (Double Jokers)',
     rulePenalty: 'Failed throw −10 pts',
     appearance: 'Appearance',
+    languageLabel: 'Language',
+    p2pLobbyTitle: 'Online Lobby',
+    shellTheme: 'Background & panel eye-care tint',
+    shellWarm: 'Warm Cream',
+    shellParchment: 'Soft Parchment',
+    shellMoss: 'Forest Mist',
+    shellStone: 'Stone Gray',
+    shellPineDark: 'Pine Ink',
+    shellWalnut: 'Walnut Dark',
+    shellCustom: 'Custom color',
     feltTheme: 'Table felt',
     feltPine: 'Pine Green',
     feltLinen: 'Warm Linen',
@@ -315,6 +325,16 @@
     ruleNT: '無主（雙王叫 NT）',
     rulePenalty: '甩牌失敗罰 10 分',
     appearance: '外觀主題',
+    languageLabel: '語言',
+    p2pLobbyTitle: '連線大廳',
+    shellTheme: '背景與功能區護眼配色',
+    shellWarm: '暖米白',
+    shellParchment: '柔暖羊皮紙',
+    shellMoss: '森霧淺綠',
+    shellStone: '霧石淺灰',
+    shellPineDark: '松林深墨',
+    shellWalnut: '胡桃暗木',
+    shellCustom: '自訂色票',
     feltTheme: '桌布配色',
     feltPine: '深松綠',
     feltLinen: '暖麻米',
@@ -536,6 +556,16 @@
     ruleNT: '无主（双王叫 NT）',
     rulePenalty: '甩牌失败罚 10 分',
     appearance: '外观主题',
+    languageLabel: '语言',
+    p2pLobbyTitle: '联机大厅',
+    shellTheme: '背景与功能区护眼配色',
+    shellWarm: '暖米白',
+    shellParchment: '柔暖羊皮纸',
+    shellMoss: '森雾浅绿',
+    shellStone: '雾石浅灰',
+    shellPineDark: '松林深墨',
+    shellWalnut: '胡桃暗木',
+    shellCustom: '自定义色板',
     feltTheme: '桌布配色',
     feltPine: '深松绿',
     feltLinen: '暖麻米',
@@ -634,6 +664,7 @@
     'zh-TW': ZH_TW,
     'zh-CN': ZH_CN,
     ja: makePack({
+      languageLabel: '言語', p2pLobbyTitle: 'オンラインロビー', shellTheme: '背景・パネルの目に優しい配色', shellWarm: 'ウォームクリーム', shellParchment: 'ソフトパーチメント', shellMoss: 'フォレストミスト', shellStone: 'ストーングレー', shellPineDark: 'パインインク', shellWalnut: 'ウォールナット暗木', shellCustom: 'カスタム色',
       appTitle: 'トラクター80分', modeSolo: 'AI対戦', modeLocal: 'パス＆プレイ', modeP2P: 'オンライン',
       seat0: '南家', seat1: '西家', seat2: '北家', seat3: '東家', seatYouFmt: '{s}（あなた）',
       tabTable: '卓', tabTracker: '残札', tabRecord: '棋譜', tabEval: '評価',
@@ -650,6 +681,7 @@
       author: '作者名 TaiOne（台湾に由来）。お楽しみください。'
     }),
     ko: makePack({
+      languageLabel: '언어', p2pLobbyTitle: '온라인 로비', shellTheme: '배경 및 패널 눈 보호 색상', shellWarm: '웜 크림', shellParchment: '소프트 양피지', shellMoss: '포레스트 미스트', shellStone: '스톤 그레이', shellPineDark: '파인 잉크', shellWalnut: '월넛 다크', shellCustom: '사용자 지정 색상',
       appTitle: '트랙터 80점', modeSolo: 'AI 대전', modeLocal: '패스 앤 플레이', modeP2P: '온라인',
       seat0: '남', seat1: '서', seat2: '북', seat3: '동', seatYouFmt: '{s} (나)',
       tabTable: '테이블', tabTracker: '패 기록', tabRecord: '기보', tabEval: '평가',
@@ -666,6 +698,7 @@
       author: '필명 TaiOne(대만과 같은 발음)입니다. 즐겁게 이용하세요.'
     }),
     es: makePack({
+      languageLabel: 'Idioma', p2pLobbyTitle: 'Sala en línea', shellTheme: 'Tono suave para fondo y paneles', shellWarm: 'Crema cálido', shellParchment: 'Pergamino suave', shellMoss: 'Niebla bosque', shellStone: 'Gris piedra', shellPineDark: 'Tinta pino', shellWalnut: 'Nogal oscuro', shellCustom: 'Color personalizado',
       appTitle: 'Tractor 80 Puntos', modeSolo: 'Contra IA', modeLocal: 'Turnos locales', modeP2P: 'P2P en línea',
       seat0: 'Sur', seat1: 'Oeste', seat2: 'Norte', seat3: 'Este', seatYouFmt: '{s} (Tú)',
       tabTable: 'Mesa', tabTracker: 'Conteo', tabRecord: 'Historial', tabEval: 'Evaluar',
@@ -682,6 +715,7 @@
       author: 'Escribo bajo el seudónimo TaiOne (suena como Taiwán).'
     }),
     pt: makePack({
+      languageLabel: 'Idioma', p2pLobbyTitle: 'Lobby Online', shellTheme: 'Tom confortável de fundo e painéis', shellWarm: 'Creme quente', shellParchment: 'Pergaminho suave', shellMoss: 'Névoa floresta', shellStone: 'Cinza pedra', shellPineDark: 'Tinta pinho', shellWalnut: 'Nogueira escura', shellCustom: 'Cor personalizada',
       appTitle: 'Tractor 80 Pontos', modeSolo: 'Contra IA', modeLocal: 'No dispositivo', modeP2P: 'P2P Online',
       seat0: 'Sul', seat1: 'Oeste', seat2: 'Norte', seat3: 'Leste', seatYouFmt: '{s} (Você)',
       tabTable: 'Mesa', tabTracker: 'Cartas', tabRecord: 'Registro', tabEval: 'Avaliar',
@@ -698,6 +732,7 @@
       author: 'Assino como TaiOne (soa como Taiwan).'
     }),
     fr: makePack({
+      languageLabel: 'Langue', p2pLobbyTitle: 'Salon en ligne', shellTheme: 'Teinte douce fond et panneaux', shellWarm: 'Crème chaude', shellParchment: 'Parchemin doux', shellMoss: 'Brume forêt', shellStone: 'Gris pierre', shellPineDark: 'Encre pin', shellWalnut: 'Noyer sombre', shellCustom: 'Couleur personnalisée',
       appTitle: 'Tracteur 80 Points', modeSolo: 'Solo vs IA', modeLocal: 'Même écran', modeP2P: 'P2P en ligne',
       seat0: 'Sud', seat1: 'Ouest', seat2: 'Nord', seat3: 'Est', seatYouFmt: '{s} (Vous)',
       tabTable: 'Table', tabTracker: 'Suivi', tabRecord: 'Journal', tabEval: 'Éval',
@@ -714,6 +749,7 @@
       author: 'J’écris sous le pseudonyme TaiOne.'
     }),
     de: makePack({
+      languageLabel: 'Sprache', p2pLobbyTitle: 'Online-Lobby', shellTheme: 'Augenschonender Hintergrund & Panels', shellWarm: 'Warmcreme', shellParchment: 'Sanftes Pergament', shellMoss: 'Waldnebel', shellStone: 'Steingrau', shellPineDark: 'Kieferntinte', shellWalnut: 'Dunkelwalnuss', shellCustom: 'Eigene Farbe',
       appTitle: 'Traktor 80 Punkte', modeSolo: 'Gegen KI', modeLocal: 'Ein Gerät', modeP2P: 'Online-P2P',
       seat0: 'Süd', seat1: 'West', seat2: 'Nord', seat3: 'Ost', seatYouFmt: '{s} (Du)',
       tabTable: 'Tisch', tabTracker: 'Zähler', tabRecord: 'Verlauf', tabEval: 'Analyse',
@@ -730,6 +766,7 @@
       author: 'Ich schreibe unter dem Pseudonym TaiOne.'
     }),
     it: makePack({
+      languageLabel: 'Lingua', p2pLobbyTitle: 'Lobby online', shellTheme: 'Tinta riposante sfondo e pannelli', shellWarm: 'Crema caldo', shellParchment: 'Pergamena morbida', shellMoss: 'Nebbia bosco', shellStone: 'Grigio pietra', shellPineDark: 'Inchiostro pino', shellWalnut: 'Noce scuro', shellCustom: 'Colore personalizzato',
       appTitle: 'Trattore 80 Punti', modeSolo: 'Contro IA', modeLocal: 'Stesso schermo', modeP2P: 'P2P Online',
       seat0: 'Sud', seat1: 'Ovest', seat2: 'Nord', seat3: 'Est', seatYouFmt: '{s} (Tu)',
       tabTable: 'Tavolo', tabTracker: 'Carte', tabRecord: 'Storico', tabEval: 'Valuta',
@@ -746,6 +783,7 @@
       author: 'Scrivo con lo pseudonimo TaiOne.'
     }),
     ru: makePack({
+      languageLabel: 'Язык', p2pLobbyTitle: 'Онлайн-лобби', shellTheme: 'Мягкая палитра фона и панелей', shellWarm: 'Тёплый крем', shellParchment: 'Мягкий пергамент', shellMoss: 'Лесной туман', shellStone: 'Каменно-серый', shellPineDark: 'Хвойная тьма', shellWalnut: 'Тёмный орех', shellCustom: 'Свой цвет',
       appTitle: 'Трактор 80 очков', modeSolo: 'Против ИИ', modeLocal: 'На одном уст.', modeP2P: 'Онлайн P2P',
       seat0: 'Юг', seat1: 'Запад', seat2: 'Север', seat3: 'Восток', seatYouFmt: '{s} (Вы)',
       tabTable: 'Стол', tabTracker: 'Карты', tabRecord: 'Запись', tabEval: 'Оценка',
@@ -762,6 +800,7 @@
       author: 'Автор под псевдонимом TaiOne.'
     }),
     tr: makePack({
+      languageLabel: 'Dil', p2pLobbyTitle: 'Çevrimiçi Lobi', shellTheme: 'Göz dostu arka plan ve panel tonu', shellWarm: 'Sıcak Krem', shellParchment: 'Yumuşak Parşömen', shellMoss: 'Orman Sisi', shellStone: 'Taş Grisi', shellPineDark: 'Çam Mürekkebi', shellWalnut: 'Koyu Ceviz', shellCustom: 'Özel renk',
       appTitle: 'Traktör 80 Puan', modeSolo: 'Yapay Zeka', modeLocal: 'Aynı Cihaz', modeP2P: 'Çevrimiçi P2P',
       seat0: 'Güney', seat1: 'Batı', seat2: 'Kuzey', seat3: 'Doğu', seatYouFmt: '{s} (Sen)',
       tabTable: 'Masa', tabTracker: 'Takip', tabRecord: 'Kayıt', tabEval: 'Analiz',
@@ -778,6 +817,7 @@
       author: 'TaiOne takma adıyla yazıyorum.'
     }),
     ar: makePack({
+      languageLabel: 'اللغة', p2pLobbyTitle: 'ردهة الاتصال', shellTheme: 'تدرج مريح للخلفية واللوحات', shellWarm: 'كريمي دافئ', shellParchment: 'رق ناعم', shellMoss: 'ضباب الغابة', shellStone: 'رمادي حجري', shellPineDark: 'حبر الصنوبر', shellWalnut: 'جوز داكن', shellCustom: 'لون مخصص',
       appTitle: 'تراكتور 80 نقطة', modeSolo: 'ضد الذكاء', modeLocal: 'نفس الجهاز', modeP2P: 'P2P مباشر',
       seat0: 'الجنوب', seat1: 'الغرب', seat2: 'الشمال', seat3: 'الشرق', seatYouFmt: '{s} (أنت)',
       tabTable: 'الطاولة', tabTracker: 'الأوراق', tabRecord: 'السجل', tabEval: 'تقييم',
@@ -794,6 +834,7 @@
       author: 'أكتب تحت الاسم المستعار TaiOne.'
     }),
     hi: makePack({
+      languageLabel: 'भाषा', p2pLobbyTitle: 'ऑनलाइन लॉबी', shellTheme: 'आँखों के लिए आरामदेह पृष्ठभूमि रंग', shellWarm: 'वॉर्म क्रीम', shellParchment: 'सॉफ़्ट पार्चमेंट', shellMoss: 'फ़ॉरेस्ट मिस्ट', shellStone: 'स्टोन ग्रे', shellPineDark: 'पाइन इंक', shellWalnut: 'डार्क वॉलनट', shellCustom: 'कस्टम रंग',
       appTitle: 'ट्रैक्टर 80 अंक', modeSolo: 'AI के विरुद्ध', modeLocal: 'एक डिवाइस', modeP2P: 'ऑनलाइन P2P',
       seat0: 'दक्षिण', seat1: 'पश्चिम', seat2: 'उत्तर', seat3: 'पूर्व', seatYouFmt: '{s} (आप)',
       tabTable: 'टेबल', tabTracker: 'कार्ड', tabRecord: 'रिकॉर्ड', tabEval: 'मूल्यांकन',
@@ -810,6 +851,7 @@
       author: 'मैं TaiOne उपनाम से लिखता हूँ।'
     }),
     bn: makePack({
+      languageLabel: 'ভাষা', p2pLobbyTitle: 'অনলাইন লবি', shellTheme: 'চোখ-আরামদায়ক পটভূমি ও প্যানেল রং', shellWarm: 'ওয়ার্ম ক্রিম', shellParchment: 'সফট পার্চমেন্ট', shellMoss: 'ফরেস্ট মিস্ট', shellStone: 'স্টোন গ্রে', shellPineDark: 'পাইন ইঙ্ক', shellWalnut: 'ডার্ক ওয়ালনাট', shellCustom: 'কাস্টম রং',
       appTitle: 'ট্র্যাক্টর ৮০ পয়েন্ট', modeSolo: 'AI বনাম', modeLocal: 'একই ডিভাইস', modeP2P: 'অনলাইন P2P',
       seat0: 'দক্ষিণ', seat1: 'পশ্চিম', seat2: 'উত্তর', seat3: 'পূর্ব', seatYouFmt: '{s} (আপনি)',
       tabTable: 'টেবিল', tabTracker: 'কার্ড', tabRecord: 'রেকর্ড', tabEval: 'মূল্যায়ন',
@@ -826,6 +868,7 @@
       author: 'আমি TaiOne ছদ্মনামে লিখি।'
     }),
     id: makePack({
+      languageLabel: 'Bahasa', p2pLobbyTitle: 'Lobi Online', shellTheme: 'Warna latar & panel ramah mata', shellWarm: 'Krem Hangat', shellParchment: 'Perkamen Lembut', shellMoss: 'Kabut Hutan', shellStone: 'Abu Batu', shellPineDark: 'Tinta Pinus', shellWalnut: 'Kenari Gelap', shellCustom: 'Warna kustom',
       appTitle: 'Traktor 80 Poin', modeSolo: 'Lawan AI', modeLocal: 'Satu Perangkat', modeP2P: 'P2P Daring',
       seat0: 'Selatan', seat1: 'Barat', seat2: 'Utara', seat3: 'Timur', seatYouFmt: '{s} (Anda)',
       tabTable: 'Meja', tabTracker: 'Kartu', tabRecord: 'Catatan', tabEval: 'Evaluasi',
@@ -842,6 +885,7 @@
       author: 'Saya menulis dengan nama pena TaiOne.'
     }),
     vi: makePack({
+      languageLabel: 'Ngôn ngữ', p2pLobbyTitle: 'Sảnh trực tuyến', shellTheme: 'Tông màu dịu mắt nền & bảng điều khiển', shellWarm: 'Kem ấm', shellParchment: 'Giấy da dịu', shellMoss: 'Sương rừng', shellStone: 'Xám đá', shellPineDark: 'Mực thông', shellWalnut: 'Óc chó tối', shellCustom: 'Màu tùy chỉnh',
       appTitle: 'Máy kéo 80 điểm', modeSolo: 'Đấu AI', modeLocal: 'Chung máy', modeP2P: 'P2P Online',
       seat0: 'Nam', seat1: 'Tây', seat2: 'Bắc', seat3: 'Đông', seatYouFmt: '{s} (Bạn)',
       tabTable: 'Bàn', tabTracker: 'Đếm bài', tabRecord: 'Ghi chép', tabEval: 'Đánh giá',
@@ -858,6 +902,7 @@
       author: 'Tôi viết dưới bút danh TaiOne.'
     }),
     th: makePack({
+      languageLabel: 'ภาษา', p2pLobbyTitle: 'ล็อบบี้ออนไลน์', shellTheme: 'โทนสีพื้นหลังและแผงถนอมสายตา', shellWarm: 'ครีมอุ่น', shellParchment: 'กระดาษไขนุ่ม', shellMoss: 'หมอกป่า', shellStone: 'เทาหิน', shellPineDark: 'หมึกสน', shellWalnut: 'วอลนัตเข้ม', shellCustom: 'สีกำหนดเอง',
       appTitle: 'แทรกเตอร์ 80 แต้ม', modeSolo: 'แข่งกับ AI', modeLocal: 'เล่นผลัดเครื่อง', modeP2P: 'ออนไลน์ P2P',
       seat0: 'ใต้', seat1: 'ตะวันตก', seat2: 'เหนือ', seat3: 'ตะวันออก', seatYouFmt: '{s} (คุณ)',
       tabTable: 'โต๊ะ', tabTracker: 'นับไพ่', tabRecord: 'บันทึก', tabEval: 'วิเคราะห์',

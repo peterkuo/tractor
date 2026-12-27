@@ -105,6 +105,7 @@ async function openTab(targetUrl) {
   await c.ready;
   await c.send('Runtime.enable');
   await c.send('Page.enable');
+  try { await c.send('Browser.setDownloadBehavior', { behavior: 'deny' }); } catch { /* ignore */ }
   c.ws.addEventListener('message', ev => {
     const m = JSON.parse(ev.data);
     if (m.method === 'Runtime.exceptionThrown') errors.push(`exception: ${m.params?.exceptionDetails?.text}`);
@@ -145,9 +146,30 @@ try {
       seat0Name: document.getElementById('seat0Name').textContent,
       scoreboardText: document.getElementById('scoreboardGrid').textContent,
       voidsText: document.getElementById('voidMatrix').textContent,
-      evalTagName: document.getElementById('evalStatusTag').tagName
+      evalTagName: document.getElementById('evalStatusTag').tagName,
+      langInHeader: Boolean(document.querySelector('header #language')),
+      langInHelp: Boolean(document.querySelector('#helpDialog #language')),
+      helpFirstDialog: document.querySelector('dialog')?.id === 'helpDialog',
+      swatchesCount: document.querySelectorAll('#helpShellSwatches .shell-swatch').length,
+      rzOk: Boolean(document.getElementById('paneResizer')) && document.getElementById('paneResizer').getAttribute('role') === 'separator',
+      p2pInMode: Boolean(document.querySelector('#modeDialog #p2pLobbyBox'))
     };
   })()`);
+  assert.equal(dInfo.langInHeader, false, 'R100: #language must not stay in header!');
+  assert.equal(dInfo.langInHelp, true, 'R100: #language must live inside #helpDialog!');
+  assert.equal(dInfo.helpFirstDialog, true, 'R168: #helpDialog must be first <dialog>!');
+  assert.equal(dInfo.swatchesCount, 6, 'R163: 6 eye-care swatches required!');
+  assert.equal(dInfo.rzOk, true, 'Desktop #paneResizer must exist with role=separator!');
+  assert.equal(dInfo.p2pInMode, true, 'P2P lobby must reside inside #modeDialog!');
+  const darkTone = await desk.client.eval(`(() => {
+    document.getElementById('helpDialog').showModal();
+    document.querySelector('#helpShellSwatches [data-swatch="pineDark"]').click();
+    const tone = document.documentElement.dataset.themeTone;
+    document.querySelector('#helpShellSwatches [data-swatch="warm"]').click();
+    document.getElementById('helpDialog').close();
+    return tone;
+  })()`);
+  assert.equal(darkTone, 'dark', 'R163: pineDark must set data-theme-tone=dark!');
   assert.equal(dInfo.lang, 'zh-TW');
   assert.ok(dInfo.cards >= 25, `Desktop hand should render 25+ cards, got ${dInfo.cards}`);
   assert.ok(dInfo.overflow <= 0, `Desktop horizontal overflow: ${dInfo.overflow}px`);

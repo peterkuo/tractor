@@ -110,3 +110,7 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/tractor/version.js')
   3. **零遮擋 Pointer-Events Isolation ＋ 座標 Hit-Test**：`.tc-slot` 與 `svg.pcard-svg` 設 `pointer-events: none`，確保空槽與內嵌 SVG 不截獲點擊；`test-e2e-edge.mjs` 新增 `document.elementFromPoint` 驗證手牌可命中。
   4. **消滅偽按鈕 ＋ 結算彈窗 × 關閉鍵**：`#evalStatusTag` 由 `<span>` 改為 `<button type="button">` 並綁定 `toggleEval()`（同步 `aria-pressed` 與 `.on` 狀態，手機最小高度 `44px`）；`#roundResult` 新增 `#resultCloseBtn`（`×`，支援 `Esc` 與 RTL 定位）切換 `reviewMode` 檢視殘餘牌面，保留 `#actionBtn`「查看結算」重新開啟。
 - **驗證結果**：`node tools/offline.mjs` 已重建 `offline.html`；`node --test tools/verify.mjs` 17/17 PASS；`stability-lint tractor` 0 error / 0 warn；`node tools/test-e2e-edge.mjs` PASS（桌機 1280×800 左桌頂對齊／滿高／牌面放大／0px 溢出、手機 390×844 `de` 與 `ar` RTL 0px 溢出、方位標示、評估開關膠囊可點切換、結算彈窗 `×` 可關、座標 Hit-Test、P2P 雙分頁 `47NN`、0 console error）。
+
+## Wave 2 撲克規範收官對齊（`v004`｜2026-12-27）
+- **對齊項目**：`R163` 綠絨桌校準護眼配色（6 色票＋自訂 `<input type="color">`＋深色 token 化＋`localStorage` 持久化）、桌機可拖拉側欄（`#paneResizer` `300px–50%/640px`＋`@container sidepane` 縮放）、`P2P` 連線大廳標題確認位於 `#modeDialog`、`R100` 語系移至 `#helpDialog`、`R105`/`R154`/`R168`（`#helpDialog` 置首＋移除 `querySelector('dialog[open]')`），重建 `offline.html`。
+- **驗證結果**：`verify.mjs` 17/17、`test-differential`、`test-properties`、`test-crypto-p2p`、`test-e2e-edge`（含 R115 `setDownloadBehavior: deny`、R100/R163/R168/P2P 雙分頁斷言）、`stability-lint` **0 error / 0 warn**、`stability-smoke` **8/8** 全數通過。
