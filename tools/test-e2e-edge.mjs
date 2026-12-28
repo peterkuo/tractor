@@ -1,4 +1,4 @@
-// Gate 6: Real Headless Microsoft Edge CDP Dual-Viewport, Button Liveness Audit, Offline File & Dual-Tab P2P E2E
+// Gate 6: Real Headless Chrome CDP Dual-Viewport, Button Liveness Audit, Offline File & Dual-Tab P2P E2E
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -9,13 +9,12 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { isAllowedPreviewFile } from './preview.mjs';
 
-const EDGE_PATHS = [
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+const CHROME_PATHS = [
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
 ];
-const BROWSER = EDGE_PATHS.find(p => existsSync(p));
-if (!BROWSER) throw new Error('No Chromium/Edge binary found for E2E.');
+const BROWSER = CHROME_PATHS.find(p => existsSync(p));
+if (!BROWSER) throw new Error('No Chromium/Chrome binary found for E2E.');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
