@@ -869,3 +869,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+#evalToggleBtn, #mqEvalBtn { min-height: 44px; }
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }

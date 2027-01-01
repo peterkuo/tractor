@@ -388,6 +388,7 @@
   function applyTheme() {
     document.documentElement.dataset.felt = persist.felt;
     if ($('helpFeltSelect')) $('helpFeltSelect').value = persist.felt;
+    if ($('helpAiSpeedSelect')) $('helpAiSpeedSelect').value = persist.aiSpeed || 'normal';
     if ($('helpFourColor')) $('helpFourColor').checked = persist.fourColor;
     applyShellTheme();
   }
@@ -780,12 +781,17 @@
         recordRoundOutcome();
       } else if (res.trickComplete && game.tricks.length > 0) {
         trickHold = game.tricks[game.tricks.length - 1];
-        trickHoldTimer = setTimeout(() => {
+        const finishHold = () => {
           trickHold = null;
           trickHoldTimer = null;
+          trickHoldRun = null;
+          setAiWaitingFlag(false);
           renderCenter();
           scheduleAiIfNeeded();
-        }, 950);
+        };
+        trickHoldRun = finishHold;
+        setAiWaitingFlag(true);
+        trickHoldTimer = setTimeout(finishHold, currentSpeedTiming().hold);
       }
       if (playMode === 'p2p' && p2pIsHost) broadcastStateSync();
       syncCurtain();
@@ -797,8 +803,48 @@
     }
   }
 
+  let aiPendingRun = null;
+  let trickHoldRun = null;
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, hold: 1300 },
+    normal: { play: 900,  hold: 1000 },
+    fast:   { play: 450,  hold: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[persist.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (trickHoldTimer && trickHoldRun) {
+      const fn = trickHoldRun;
+      clearTimeout(trickHoldTimer);
+      trickHoldTimer = null;
+      trickHoldRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAiIfNeeded() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!game || game.phase === 'done' || reviewMode || trickHold) return;
     if (playMode === 'p2p' && !p2pIsHost) return;
     const seat = game.turnSeat;
@@ -809,8 +855,10 @@
     const snapSeat = seat;
     const snapSeq = game.seq | 0;
     const snapEpoch = game.controllerEpoch | 0;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
       aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (!game || game.phase === 'done' || reviewMode || trickHold) return;
       if (game.roundNo !== snapRound || game.phase !== snapPhase || game.turnSeat !== snapSeat) return;
       if ((game.seq | 0) !== snapSeq || (game.controllerEpoch | 0) !== snapEpoch) return;
@@ -826,7 +874,10 @@
         const uids = AI.choosePlay(vis, lv);
         handlePlayAction(game.turnSeat, uids);
       }
-    }, 340);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, currentSpeedTiming().play);
   }
 
   function broadcastStateSync() {
@@ -2090,6 +2141,16 @@
 
     // Appearance sync inside Help dialog
     $('helpFeltSelect').onchange = e => { persist.felt = e.target.value; savePersist(); applyTheme(); };
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { persist.aiSpeed = e.target.value; savePersist(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     $('helpFourColor').onchange = e => { persist.fourColor = e.target.checked; savePersist(); applyTheme(); renderHand(); renderCenter(); };
     document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
       btn.onclick = () => { persist.shellTheme = btn.dataset.swatch; savePersist(); applyShellTheme(); };

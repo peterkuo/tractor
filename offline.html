@@ -883,7 +883,10 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-</style>
+
+#evalToggleBtn, #mqEvalBtn { min-height: 44px; }
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -892,7 +895,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Tractor 80-Points</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v005 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1177,6 +1180,13 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
               <option value="dark" data-text="feltDark">Low-Glare Dark</option>
             </select>
           </label>
+          <label class="field-check"><span data-text="aiSpeed">AI speed</span>
+            <select id="helpAiSpeedSelect" class="ctrl-select">
+              <option value="slow" data-text="speedSlow">Slow (1.4s)</option>
+              <option value="normal" data-text="speedNormal">Normal (0.9s)</option>
+              <option value="fast" data-text="speedFast">Fast (0.45s)</option>
+            </select>
+          </label>
           <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
       </section>
@@ -1218,7 +1228,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
         <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=tractor&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
   </dialog>
@@ -1376,7 +1386,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 /*
@@ -1490,6 +1500,10 @@ const RELEASE = 'v004';
     feltLinen: 'Warm Linen',
     feltNavy: 'Deep Navy',
     feltDark: 'Low-Glare Dark',
+    aiSpeed: 'AI speed',
+    speedSlow: 'Slow (1.4s)',
+    speedNormal: 'Normal (0.9s)',
+    speedFast: 'Fast (0.45s)',
     fourColor: '4-Color suits (colorblind-friendly)',
     applyStart: 'Apply & Start',
     cancel: 'Cancel',
@@ -1721,6 +1735,10 @@ const RELEASE = 'v004';
     feltLinen: '暖麻米',
     feltNavy: '深海軍藍',
     feltDark: '低對比暗色',
+    aiSpeed: '電腦出牌速度',
+    speedSlow: '慢（1.4秒）',
+    speedNormal: '適中（0.9秒）',
+    speedFast: '快（0.45秒）',
     fourColor: '四色花色（色盲友善）',
     applyStart: '套用並開局',
     cancel: '取消',
@@ -1952,6 +1970,10 @@ const RELEASE = 'v004';
     feltLinen: '暖麻米',
     feltNavy: '深海军蓝',
     feltDark: '低对比暗色',
+    aiSpeed: '电脑出牌速度',
+    speedSlow: '慢（1.4秒）',
+    speedNormal: '适中（0.9秒）',
+    speedFast: '快（0.45秒）',
     fourColor: '四色花色（色盲友好）',
     applyStart: '应用并开局',
     cancel: '取消',
@@ -6973,6 +6995,7 @@ const RELEASE = 'v004';
   function applyTheme() {
     document.documentElement.dataset.felt = persist.felt;
     if ($('helpFeltSelect')) $('helpFeltSelect').value = persist.felt;
+    if ($('helpAiSpeedSelect')) $('helpAiSpeedSelect').value = persist.aiSpeed || 'normal';
     if ($('helpFourColor')) $('helpFourColor').checked = persist.fourColor;
     applyShellTheme();
   }
@@ -7365,12 +7388,17 @@ const RELEASE = 'v004';
         recordRoundOutcome();
       } else if (res.trickComplete && game.tricks.length > 0) {
         trickHold = game.tricks[game.tricks.length - 1];
-        trickHoldTimer = setTimeout(() => {
+        const finishHold = () => {
           trickHold = null;
           trickHoldTimer = null;
+          trickHoldRun = null;
+          setAiWaitingFlag(false);
           renderCenter();
           scheduleAiIfNeeded();
-        }, 950);
+        };
+        trickHoldRun = finishHold;
+        setAiWaitingFlag(true);
+        trickHoldTimer = setTimeout(finishHold, currentSpeedTiming().hold);
       }
       if (playMode === 'p2p' && p2pIsHost) broadcastStateSync();
       syncCurtain();
@@ -7382,8 +7410,48 @@ const RELEASE = 'v004';
     }
   }
 
+  let aiPendingRun = null;
+  let trickHoldRun = null;
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, hold: 1300 },
+    normal: { play: 900,  hold: 1000 },
+    fast:   { play: 450,  hold: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[persist.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (trickHoldTimer && trickHoldRun) {
+      const fn = trickHoldRun;
+      clearTimeout(trickHoldTimer);
+      trickHoldTimer = null;
+      trickHoldRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAiIfNeeded() {
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!game || game.phase === 'done' || reviewMode || trickHold) return;
     if (playMode === 'p2p' && !p2pIsHost) return;
     const seat = game.turnSeat;
@@ -7394,8 +7462,10 @@ const RELEASE = 'v004';
     const snapSeat = seat;
     const snapSeq = game.seq | 0;
     const snapEpoch = game.controllerEpoch | 0;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
       aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (!game || game.phase === 'done' || reviewMode || trickHold) return;
       if (game.roundNo !== snapRound || game.phase !== snapPhase || game.turnSeat !== snapSeat) return;
       if ((game.seq | 0) !== snapSeq || (game.controllerEpoch | 0) !== snapEpoch) return;
@@ -7411,7 +7481,10 @@ const RELEASE = 'v004';
         const uids = AI.choosePlay(vis, lv);
         handlePlayAction(game.turnSeat, uids);
       }
-    }, 340);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, currentSpeedTiming().play);
   }
 
   function broadcastStateSync() {
@@ -8675,6 +8748,16 @@ const RELEASE = 'v004';
 
     // Appearance sync inside Help dialog
     $('helpFeltSelect').onchange = e => { persist.felt = e.target.value; savePersist(); applyTheme(); };
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { persist.aiSpeed = e.target.value; savePersist(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     $('helpFourColor').onchange = e => { persist.fourColor = e.target.checked; savePersist(); applyTheme(); renderHand(); renderCenter(); };
     document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
       btn.onclick = () => { persist.shellTheme = btn.dataset.swatch; savePersist(); applyShellTheme(); };

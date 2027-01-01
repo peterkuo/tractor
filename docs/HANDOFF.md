@@ -114,3 +114,11 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/tractor/version.js')
 ## Wave 2 撲克規範收官對齊（`v004`｜2026-12-27）
 - **對齊項目**：`R163` 綠絨桌校準護眼配色（6 色票＋自訂 `<input type="color">`＋深色 token 化＋`localStorage` 持久化）、桌機可拖拉側欄（`#paneResizer` `300px–50%/640px`＋`@container sidepane` 縮放）、`P2P` 連線大廳標題確認位於 `#modeDialog`、`R100` 語系移至 `#helpDialog`、`R105`/`R154`/`R168`（`#helpDialog` 置首＋移除 `querySelector('dialog[open]')`），重建 `offline.html`。
 - **驗證結果**：`verify.mjs` 17/17、`test-differential`、`test-properties`、`test-crypto-p2p`、`test-e2e-edge`（含 R115 `setDownloadBehavior: deny`、R100/R163/R168/P2P 雙分頁斷言）、`stability-lint` **0 error / 0 warn**、`stability-smoke` **8/8** 全數通過。
+
+## 2026-12-29 · wave4 TRACTOR-P2-001
+
+已修正「啟用評估後工具鍵高度不足」。Chrome 本機與離線版回測及專案驗證 17 項通過，靜態檢查無新增項目。v005 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v005
+
+已處理 moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 17 項及 strict 通過。沿用本機候選，未提交、未發布。
